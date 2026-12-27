@@ -5,12 +5,12 @@ import { ArrowLeft, LogOut, Trash2 } from 'lucide-react';
 import { authOptions } from '@/auth';
 import {
   addAnnouncement, addCourse, addSchedule, addScheduleOverride, addTask,
-  removeRow, setCourseLecturer, toggleGalleryVisibility,
+  removeRow, setCourseLecturer, toggleGalleryVisibility, updateActiveSemester,
 } from '@/app/actions/admin-actions';
 import { GalleryUploadForm } from '@/components/GalleryUploadForm';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { isEmailWhitelisted } from '@/lib/auth-guard';
-import { ACTIVE_SEMESTER, getAdminData, getDbClient } from '@/lib/db';
+import { MAX_SEMESTER, MIN_SEMESTER, getAdminData, getDbClient } from '@/lib/db';
 import { DAY_NAMES, formatDeadline } from '@/lib/ui-helpers';
 
 export const dynamic = 'force-dynamic';
@@ -71,9 +71,12 @@ export default async function AdminPage({
   if (!session?.user?.email || !isEmailWhitelisted(session.user.email)) redirect('/admin/login');
 
   const data = await getAdminData(getDbClient());
-  const semester = ACTIVE_SEMESTER;
+  const semester = data.activeSemester;
+  const activeCourses = data.courses.filter((c) => c.semester === semester);
+  const otherSchedules = data.schedules.filter((slot) => slot.semester !== semester);
   const sections = [
-    ['Jadwal', '#jadwal'], ['Pengumuman', '#pengumuman'], ['Tugas', '#tugas'], ['Galeri', '#galeri'],
+    ['Semester aktif', '#semester-aktif'], ['Jadwal', '#jadwal'],
+    ['Pengumuman', '#pengumuman'], ['Tugas', '#tugas'], ['Galeri', '#galeri'],
   ] as const;
 
   return (
@@ -107,15 +110,47 @@ export default async function AdminPage({
         {params.ok ? <p role="status" className="border-2 border-ink bg-teal-100 px-4 py-3 font-bold text-[#1d1b2e] shadow-popSm">{params.ok}</p> : null}
         {params.error ? <p role="alert" className="border-2 border-ink bg-rose-100 px-4 py-3 font-bold text-[#1d1b2e] shadow-popSm">{params.error}</p> : null}
 
+        <Section id="semester-aktif" title="Semester aktif" color="bg-violet-200 dark:bg-violet-950">
+          <div className="flex flex-wrap items-start gap-4">
+            <p className="grid h-20 w-20 shrink-0 rotate-[-3deg] place-items-center border-2 border-ink bg-grape text-center font-display text-white shadow-popSm">
+              <span>
+                <span className="block text-[10px] font-black uppercase tracking-widest">Semester</span>
+                <span className="block text-3xl font-black leading-none">{semester}</span>
+              </span>
+            </p>
+            <div className="min-w-0 flex-1">
+              <p className="font-bold">Website sekarang menampilkan semester {semester}.</p>
+              <p className="mt-1 max-w-2xl text-sm leading-relaxed text-ink/70">
+                Pilihan ini menentukan mata kuliah dan jadwal yang tampil di halaman publik,
+                sekaligus daftar yang kamu kelola di section jadwal di bawah. Data semester
+                lain tidak dihapus, hanya tidak ditampilkan. Ganti di sini begitu kelas
+                resmi masuk semester berikutnya.
+              </p>
+              <form action={updateActiveSemester} className="mt-4 flex flex-wrap items-end gap-3">
+                <Field label="Tampilkan semester">
+                  <select name="semester" defaultValue={semester} className={`${inputCls} w-44`}>
+                    {Array.from({ length: MAX_SEMESTER - MIN_SEMESTER + 1 }, (_, i) => MIN_SEMESTER + i).map((n) => (
+                      <option key={n} value={n}>Semester {n}{n === semester ? ' (aktif)' : ''}</option>
+                    ))}
+                  </select>
+                </Field>
+                <Submit color="bg-violet-200">Simpan semester aktif</Submit>
+              </form>
+            </div>
+          </div>
+        </Section>
+
         <Section id="jadwal" title={`Mata kuliah & jadwal semester ${semester}`} color="bg-yellow-200 dark:bg-yellow-950">
           <div>
             <h3 className="font-black">Mata kuliah semester {semester}</h3>
             <p className="mt-1 text-sm text-ink/70">
-              Tujuh mata kuliah resmi semester 4 sudah terisi. Isi dosen dan slot jadwalnya begitu resmi diumumkan.
+              {activeCourses.length > 0
+                ? `${activeCourses.length} mata kuliah semester ${semester} terdaftar (${activeCourses.reduce((sum, c) => sum + c.credits, 0)} SKS). Isi dosen dan slot jadwalnya begitu resmi diumumkan.`
+                : `Belum ada mata kuliah semester ${semester}. Tambahkan lewat form di bawah; kolom semesternya sudah terisi ${semester}.`}
             </p>
             <div className="mt-4">
-              <RowList empty="Belum ada mata kuliah.">
-                {data.courses.filter((c) => c.semester === semester).map((c) => (
+              <RowList empty={`Belum ada mata kuliah semester ${semester}.`}>
+                {activeCourses.map((c) => (
                   <li key={c.id} className="flex items-center gap-3 px-4 py-3">
                     <span className="min-w-0 flex-1">
                       <span className="block font-bold">{c.name}</span>
@@ -133,14 +168,14 @@ export default async function AdminPage({
               <Field label="Mata kuliah">
                 <select name="course_code" required className={inputCls}>
                   <option value="">Pilih mata kuliah</option>
-                  {data.courses.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
+                  {activeCourses.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
                 </select>
               </Field>
               <Field label="Nama dosen"><input name="lecturer" maxLength={160} className={inputCls} placeholder="Kosongkan untuk mengosongkan" /></Field>
               <Submit color="bg-violet-200">Simpan dosen</Submit>
             </form>
-            <details className="mt-4 border border-ink/25 px-4 py-3">
-              <summary className="cursor-pointer font-bold">Tambah mata kuliah lain</summary>
+            <details open={activeCourses.length === 0} className="mt-4 border border-ink/25 px-4 py-3">
+              <summary className="cursor-pointer font-bold">Tambah mata kuliah semester {semester}</summary>
               <form action={addCourse} className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 <Field label="Kode"><input name="code" required maxLength={20} className={inputCls} /></Field>
                 <Field label="Nama mata kuliah"><input name="name" required maxLength={160} className={inputCls} /></Field>
@@ -162,7 +197,7 @@ export default async function AdminPage({
               <Field label="Mata kuliah">
                 <select name="course_code" required className={inputCls}>
                   <option value="">Pilih mata kuliah</option>
-                  {data.courses.map((c) => <option key={c.code} value={c.code}>{c.name} (Semester {c.semester})</option>)}
+                  {activeCourses.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
                 </select>
               </Field>
               <Field label="Jenis sesi">
@@ -242,13 +277,13 @@ export default async function AdminPage({
             </div>
           </div>
 
-          {data.schedules.some((slot) => slot.semester < semester) ? (
+          {otherSchedules.length > 0 ? (
             <details className="border border-ink/25 px-4 py-3">
               <summary className="cursor-pointer font-bold">
-                Arsip jadwal semester sebelumnya ({data.schedules.filter((slot) => slot.semester < semester).length} slot, tidak ditampilkan di publik)
+                Arsip jadwal semester lain ({otherSchedules.length} slot, tidak ditampilkan di publik)
               </summary>
               <ul className="mt-3 divide-y divide-ink/12">
-                {data.schedules.filter((slot) => slot.semester < semester).map((slot) => (
+                {otherSchedules.map((slot) => (
                   <li key={slot.id} className="flex items-center gap-3 py-2.5">
                     <span className="min-w-0 flex-1 text-sm">
                       <span className="font-bold">{slot.subject}</span>
@@ -293,7 +328,7 @@ export default async function AdminPage({
             <Field label="Mata kuliah">
               <input name="subject" required maxLength={160} list="daftar-mata-kuliah" className={inputCls} />
               <datalist id="daftar-mata-kuliah">
-                {data.courses.filter((c) => c.semester === semester).map((c) => <option key={c.code} value={c.name} />)}
+                {activeCourses.map((c) => <option key={c.code} value={c.name} />)}
               </datalist>
             </Field>
             <Field label="Kategori">

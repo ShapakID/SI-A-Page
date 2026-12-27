@@ -8,7 +8,8 @@ import { assertAdminSession } from '@/lib/auth-guard';
 import { getDbClient, initDb } from '@/lib/db';
 import {
   createAnnouncement, createCourse, createGalleryItem, createSchedule,
-  createScheduleOverride, createTask, deleteRow, setGalleryVisibility, updateCourseLecturer,
+  createScheduleOverride, createTask, deleteRow, setActiveSemester,
+  setGalleryVisibility, updateCourseLecturer,
 } from '@/lib/mutations';
 
 function formObject(formData: FormData): Record<string, unknown> {
@@ -37,6 +38,12 @@ async function run(
   revalidatePath('/');
   revalidatePath('/admin');
   redirect(target);
+}
+
+export async function updateActiveSemester(formData: FormData) {
+  await run('semester-aktif', 'Semester aktif disimpan. Halaman publik sekarang mengikuti pilihanmu.', async (_email, input) => {
+    await setActiveSemester(getDbClient(), input);
+  }, formData);
 }
 
 export async function addCourse(formData: FormData) {

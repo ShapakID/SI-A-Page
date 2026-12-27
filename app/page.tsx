@@ -3,7 +3,7 @@ import {
   Archive, Bell, CalendarDays, Camera, ClipboardList, ExternalLink,
   GraduationCap, MapPin, Megaphone, Sparkles,
 } from 'lucide-react';
-import { ACTIVE_SEMESTER, getClassData, getDbClient } from '@/lib/db';
+import { getClassData, getDbClient } from '@/lib/db';
 import { mergeSchedulesWithOverrides } from '@/lib/schedule-merger';
 import {
   DAY_NAMES, categoryLabel, formatDeadline, formatIndonesianDate,
@@ -48,12 +48,12 @@ function Empty({ title, body }: { title: string; body: string }) {
 export default async function HomePage() {
   const angkatan = Number(process.env.NEXT_PUBLIC_ANGKATAN || 2025);
   const now = new Date();
-  // Semester 3 sudah selesai; fokus rombak ini semester 4 (keputusan Shapak).
-  const semester = ACTIVE_SEMESTER;
   const academicYear = getAcademicYear(now);
   const { dateStr, dayOfWeek, dateTimeStr } = getWitaToday(now);
 
-  const data = await getClassData(getDbClient(), { semester, today: dateStr });
+  // Semester yang tampil mengikuti setting admin, bukan ditebak dari tanggal.
+  const data = await getClassData(getDbClient(), { today: dateStr });
+  const semester = data.activeSemester;
   const todayOverrides = data.overrides.filter((o) => o.date === dateStr);
   const today = mergeSchedulesWithOverrides(
     data.schedules.filter((s) => s.day_of_week === dayOfWeek),
@@ -117,7 +117,7 @@ export default async function HomePage() {
               </h1>
               <p className="mt-5 max-w-xl text-base leading-relaxed text-ink/80 sm:text-lg">
                 Rumah digital kelas SI-A angkatan {angkatan}: pusat info harian dan profil
-                kelas. Jadwal semester 4, pengumuman, tugas, dan galeri — semua di satu tempat,
+                kelas. Jadwal semester {semester}, pengumuman, tugas, dan galeri — semua di satu tempat,
                 tidak lagi ketimbun chat.
               </p>
               <div className="mt-6 flex flex-wrap gap-2 text-sm font-bold">
@@ -148,7 +148,9 @@ export default async function HomePage() {
               {today.length === 0 ? (
                 <p className="mt-3 font-display text-2xl font-black">
                   {data.schedules.length === 0
-                    ? 'Jadwal semester 4 menyusul. Daftar mata kuliahnya sudah ada di bawah.'
+                    ? data.courses.length === 0
+                      ? `Mata kuliah dan jadwal semester ${semester} belum diisi pengurus.`
+                      : `Jadwal semester ${semester} menyusul. Daftar mata kuliahnya sudah ada di bawah.`
                     : 'Tidak ada jadwal kuliah hari ini.'}
                 </p>
               ) : (
@@ -174,7 +176,7 @@ export default async function HomePage() {
           <div className="marquee-track flex w-max gap-8 whitespace-nowrap text-sm font-black uppercase tracking-widest">
             {[0, 1].map((copy) => (
               <span key={copy} className="flex gap-8">
-                {['Jadwal', 'Pengumuman', 'Tugas', 'Galeri', 'Profil Kelas', 'Semester 4', 'SI-A Untad'].map((word, i) => (
+                {['Jadwal', 'Pengumuman', 'Tugas', 'Galeri', 'Profil Kelas', `Semester ${semester}`, 'SI-A Untad'].map((word, i) => (
                   <span key={word} className={['text-sunny', 'text-pink-300', 'text-sky-300', 'text-orange-300'][i % 4]}>{word} ✦</span>
                 ))}
               </span>
@@ -182,16 +184,33 @@ export default async function HomePage() {
           </div>
         </div>
 
-        {/* Jadwal semester 4 */}
+        {/* Mata kuliah & jadwal semester aktif */}
         <section className="py-14">
-          <Reveal><SectionHead id="jadwal" kicker="Semester 4" title="Mata kuliah semester depan" color="bg-sunny text-[#1d1b2e]" /></Reveal>
+          <Reveal><SectionHead id="jadwal" kicker={`Semester ${semester}`} title="Mata kuliah & jadwal" color="bg-sunny text-[#1d1b2e]" /></Reveal>
           <Reveal delay={60}>
             <p className="mt-4 max-w-2xl leading-relaxed text-ink/80">
-              Semester 3 sudah selesai. Ini {data.courses.length} mata kuliah semester 4
-              ({data.courses.reduce((sum, c) => sum + c.credits, 0)} SKS).
-              Hari, jam, ruang, dan dosen tampil begitu pengurus mengisinya — belum ada yang dikarang di sini.
+{data.courses.length > 0 ? (
+                <>
+                  Ini {data.courses.length} mata kuliah semester {semester}
+                  {' '}({data.courses.reduce((sum, c) => sum + c.credits, 0)} SKS).
+                  Hari, jam, ruang, dan dosen tampil begitu pengurus mengisinya — belum ada yang dikarang di sini.
+                </>
+              ) : (
+                <>Mata kuliah semester {semester} belum diisi pengurus kelas. Begitu ditambahkan admin, daftarnya tampil di sini.</>
+              )}
             </p>
           </Reveal>
+
+          {data.courses.length === 0 ? (
+            <Reveal delay={80}>
+              <div className="mt-7">
+                <Empty
+                  title={`Belum ada mata kuliah semester ${semester}`}
+                  body="Pengurus kelas belum mengisi mata kuliah untuk semester aktif ini. Pengumuman, tugas, dan galeri tetap bisa dilihat di bawah."
+                />
+              </div>
+            </Reveal>
+          ) : null}
 
           <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {data.courses.map((course, i) => {

@@ -75,7 +75,15 @@ const STATEMENTS = [
   )`,
 ];
 
-export const ACTIVE_SEMESTER = 4;
+/**
+ * Semester aktif adalah setting admin yang tersimpan di site_meta
+ * (key 'active_semester'), bukan konstanta. Default migrasi 4 supaya
+ * tampilan production tidak berubah sebelum admin menggantinya.
+ */
+export const DEFAULT_ACTIVE_SEMESTER = 4;
+export const MIN_SEMESTER = 1;
+export const MAX_SEMESTER = 14;
+export const ACTIVE_SEMESTER_KEY = 'active_semester';
 
 /** Mata kuliah resmi semester 4 dari Shapak. Hari/jam/ruang/dosen belum ada, tidak dikarang. */
 export const SEMESTER_4_COURSES = [
@@ -97,13 +105,19 @@ async function addColumnIfMissing(db: Client, table: string, column: string, def
 export async function initDb(client?: Client): Promise<void> {
   const db = client || getDbClient();
   for (const sql of STATEMENTS) await db.execute(sql);
-  // Slot jadwal semester 4 menunjuk mata kuliah; baris lama course_code-nya NULL (arsip).
+  // Slot jadwal menunjuk mata kuliah; baris lama course_code-nya NULL (arsip).
   await addColumnIfMissing(db, 'schedules', 'course_code', 'TEXT');
   await addColumnIfMissing(db, 'schedules', 'kind', "TEXT DEFAULT 'teori'");
   await addColumnIfMissing(db, 'gallery_items', 'visibility', "TEXT DEFAULT 'public'");
   await addColumnIfMissing(db, 'gallery_items', 'image_data', 'TEXT');
   await addColumnIfMissing(db, 'gallery_items', 'image_mime', 'TEXT');
   await addColumnIfMissing(db, 'gallery_items', 'image_size', 'INTEGER');
+
+  // Default semester aktif; INSERT OR IGNORE supaya pilihan admin tidak tertimpa.
+  await db.execute({
+    sql: 'INSERT OR IGNORE INTO site_meta (key, value) VALUES (?, ?)',
+    args: [ACTIVE_SEMESTER_KEY, String(DEFAULT_ACTIVE_SEMESTER)],
+  });
 
   const seeded = await db.execute({
     sql: "SELECT value FROM site_meta WHERE key = 'seeded_semester_4_courses'",
@@ -124,12 +138,30 @@ export async function initDb(client?: Client): Promise<void> {
   }
 }
 
+/** Baca setting semester aktif; nilai rusak/di luar rentang jatuh ke default. */
+async function readActiveSemester(db: Client): Promise<number> {
+  const result = await db.execute({
+    sql: 'SELECT value FROM site_meta WHERE key = ?',
+    args: [ACTIVE_SEMESTER_KEY],
+  });
+  const value = Number(result.rows[0]?.value);
+  return Number.isInteger(value) && value >= MIN_SEMESTER && value <= MAX_SEMESTER
+    ? value
+    : DEFAULT_ACTIVE_SEMESTER;
+}
+
+export async function getActiveSemester(db: Client): Promise<number> {
+  await initDb(db);
+  return readActiveSemester(db);
+}
+
 async function rows<T>(db: Client, sql: string, args: (string | number)[] = []): Promise<T[]> {
   const result = await db.execute({ sql, args });
   return result.rows as unknown as T[];
 }
 
 export interface ClassData {
+  activeSemester: number;
   courses: Course[];
   schedules: Schedule[];
   overrides: ScheduleOverride[];
@@ -146,13 +178,15 @@ const GALLERY_COLS = `id, title, caption, image_url, event_date,
 
 export async function getClassData(
   db: Client,
-  options: { semester: number; today: string },
+  options: { semester?: number; today: string },
 ): Promise<ClassData> {
   await initDb(db);
+  // Tanpa override eksplisit, publik mengikuti setting semester aktif admin.
+  const semester = options.semester ?? (await readActiveSemester(db));
   const [courses, schedules, overrides, announcements, tasks, gallery] =
     await Promise.all([
-      rows<Course>(db, 'SELECT * FROM courses WHERE semester = ? ORDER BY code', [options.semester]),
-      rows<Schedule>(db, 'SELECT * FROM schedules WHERE semester = ? ORDER BY day_of_week, start_time', [options.semester]),
+      rows<Course>(db, 'SELECT * FROM courses WHERE semester = ? ORDER BY code', [semester]),
+      rows<Schedule>(db, 'SELECT * FROM schedules WHERE semester = ? ORDER BY day_of_week, start_time', [semester]),
       // Perubahan hari ini dan mendatang; yang sudah lewat tidak ditampilkan lagi.
       rows<ScheduleOverride>(db, 'SELECT * FROM schedule_overrides WHERE date >= ? ORDER BY date, start_time', [options.today]),
       rows<Announcement>(db, 'SELECT * FROM announcements ORDER BY pinned DESC, id DESC'),
@@ -162,11 +196,12 @@ export async function getClassData(
         WHERE COALESCE(visibility, 'public') = 'public'
         ORDER BY COALESCE(event_date, created_at) DESC, id DESC`),
     ]);
-  return { courses, schedules, overrides, announcements, tasks, gallery };
+  return { activeSemester: semester, courses, schedules, overrides, announcements, tasks, gallery };
 }
 
 export async function getAdminData(db: Client): Promise<ClassData> {
   await initDb(db);
+  const activeSemester = await readActiveSemester(db);
   const [courses, schedules, overrides, announcements, tasks, gallery] =
     await Promise.all([
       rows<Course>(db, 'SELECT * FROM courses ORDER BY semester DESC, code'),
@@ -176,7 +211,7 @@ export async function getAdminData(db: Client): Promise<ClassData> {
       rows<Task>(db, 'SELECT * FROM tasks ORDER BY deadline ASC, id DESC'),
       rows<GalleryItem>(db, `SELECT ${GALLERY_COLS} FROM gallery_items ORDER BY id DESC`),
     ]);
-  return { courses, schedules, overrides, announcements, tasks, gallery };
+  return { activeSemester, courses, schedules, overrides, announcements, tasks, gallery };
 }
 
 /**

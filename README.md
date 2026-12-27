@@ -9,14 +9,17 @@ Stack: Next.js 15 (App Router), Tailwind CSS, Turso/LibSQL, NextAuth Google OAut
 ## Fitur v1
 
 - **Publik** (tanpa login): profil kelas (nama kelas, angkatan, program studi;
-  logo kelas belum dibuat, tampil placeholder SI-A), mata kuliah semester 4
-  (7 mata kuliah, 24 SKS), jadwal semester 4 begitu admin mengisi hari/jam/ruang/dosen
-  (praktikum punya slot terpisah; perubahan online/pindah ruang/ganti jam/batal
-  tampil sebagai perubahan terdekat), pengumuman (pin + terbaru, sisanya arsip publik),
-  tugas urut deadline terdekat (yang lewat deadline masuk arsip publik),
-  dan galeri foto public. Semester 3 sudah selesai dan tidak tampil sebagai jadwal aktif.
+  logo kelas belum dibuat, tampil placeholder SI-A), mata kuliah dan jadwal
+  semester aktif (semester yang ditampilkan dipilih admin, bukan ditebak dari
+  tanggal; awalnya semester 4 dengan 7 mata kuliah, 24 SKS) begitu admin mengisi
+  hari/jam/ruang/dosen (praktikum punya slot terpisah; perubahan online/pindah
+  ruang/ganti jam/batal tampil sebagai perubahan terdekat), pengumuman (pin +
+  terbaru, sisanya arsip publik), tugas urut deadline terdekat (yang lewat
+  deadline masuk arsip publik), dan galeri foto public. Jadwal semester lain
+  tidak tampil sebagai jadwal aktif.
 - **Admin** (`/admin`): login Google, hanya email di `ADMIN_EMAILS` yang boleh masuk.
-  Admin menambah/menghapus mata kuliah, slot jadwal, perubahan jadwal, pengumuman,
+  Admin memilih semester aktif yang ditampilkan ke publik (1–14, tersimpan di
+  database), menambah/menghapus mata kuliah, slot jadwal, perubahan jadwal, pengumuman,
   dan tugas; mengisi dosen; serta upload foto galeri langsung (dikompres di browser,
   maksimal 2 MB setelah kompresi) dan mengatur tiap foto menjadi public/private.
   Foto private hanya bisa dilihat admin yang login. Session diverifikasi di server
@@ -35,8 +38,9 @@ otomatis dengan `IF NOT EXISTS`; kolom tambahan ditambah bila belum ada.
 Tujuh mata kuliah resmi semester 4 di-seed sekali (hari/jam/ruang/dosen menyusul,
 diisi admin). Tidak ada migrasi yang menghapus data.
 
-Rancangan ringkasnya ada di `docs/rancangan-si-a-v2.md`. Semester aktif diatur
-konstanta `ACTIVE_SEMESTER` di `lib/db.ts` (saat ini 4).
+Rancangan ringkasnya ada di `docs/rancangan-si-a-v2.md`. Semester aktif adalah
+setting admin yang tersimpan di `site_meta` (key `active_semester`, default
+migrasi 4) dan diubah dari panel admin, bukan konstanta di kode.
 
 ## Environment variables
 

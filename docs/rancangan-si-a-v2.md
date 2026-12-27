@@ -9,8 +9,9 @@ kebutuhan hasil wawancara, bukan asumsi baru.
 - **Konteks**: info kelas di WhatsApp tercampur chat lain sehingga info lama
   sering tidak terbaca. Website SI-A (Sistem Informasi A, Fakultas Teknik,
   Universitas Tadulako, angkatan 2025) menjadi pusat info harian dan profil
-  kelas. Rombak total, tetap di deployment Vercel yang sama. Semester 3 selesai;
-  fokus semester 4.
+  kelas. Rombak total, tetap di deployment Vercel yang sama. Semester yang
+  ditampilkan dipilih admin (koreksi Shapak 2026-12-27: jangan menyimpulkan
+  semester dari tanggal); default awal semester 4.
 - **Aktor**: publik/anggota kelas (membaca tanpa login), admin/pengurus kelas
   (mengelola data, login Google whitelist `ADMIN_EMAILS`), Google OAuth dan
   Turso/LibSQL sebagai layanan eksternal.
@@ -21,7 +22,8 @@ kebutuhan hasil wawancara, bukan asumsi baru.
 
 1. Publik melihat profil kelas: nama kelas, angkatan, program studi, foto/logo
    (logo belum dibuat, tampil placeholder SI-A).
-2. Publik melihat 7 mata kuliah semester 4 (24 SKS, 4 berpraktikum) dan slot
+2. Publik melihat mata kuliah semester aktif pilihan admin (awal: 7 mata kuliah
+   semester 4, 24 SKS, 4 berpraktikum) dan slot
    jadwalnya begitu admin mengisi hari/jam/ruang/dosen. Praktikum punya slot
    terpisah. Perubahan per tanggal (online, pindah ruang, ganti jam, batal,
    catatan) tampil sebagai perubahan terdekat. Hari/jam/ruang/dosen yang belum
@@ -32,7 +34,8 @@ kebutuhan hasil wawancara, bukan asumsi baru.
    keterangan, link pengumpulan bila ada); tugas lewat deadline masuk arsip publik.
 5. Publik melihat galeri foto public (caption + tanggal). Admin upload foto
    langsung dan mengatur tiap foto public/private.
-6. Admin menambah/menghapus mata kuliah, slot jadwal, perubahan jadwal,
+6. Admin memilih semester aktif (1–14) yang ditampilkan ke publik,
+   menambah/menghapus mata kuliah, slot jadwal, perubahan jadwal,
    pengumuman, tugas, dan foto galeri; mengisi dosen mata kuliah.
 
 **Di luar v1**: anggota dan struktur kelas dibatalkan total (nama/NIM anggota
@@ -45,17 +48,19 @@ Instagram menyusul.
 - *Usability*: responsif di HP, label form terlihat, fokus keyboard, target
   sentuh minimal 44px pada kontrol utama.
 - *Reliability*: data lama tidak dihapus; inisialisasi schema idempoten;
-  semester 3 tidak tampil aktif.
+  hanya semester aktif pilihan admin yang tampil, semester lain jadi arsip.
 - *Performance*: animasi CSS/IntersectionObserver ringan, hormati
   `prefers-reduced-motion`; foto galeri dikompres di browser admin
   (sisi terpanjang maksimal 1600px) dan dibatasi 2 MB setelah kompresi.
-- *Supportability*: nama env Vercel lama dipertahankan; semester aktif satu konstanta.
-- *Batasan*: hari/jam/ruang/dosen semester 4 dan logo kelas belum tersedia.
+- *Supportability*: nama env Vercel lama dipertahankan; semester aktif setting
+  admin di `site_meta` (default migrasi 4), bukan konstanta.
+- *Batasan*: hari/jam/ruang/dosen semester aktif dan logo kelas belum tersedia.
 
 ## 3. Alur & pemodelan
 
 As-is: info dibagikan di WhatsApp, tercampur, info lama sulit ditemukan lagi.
-To-be: publik membuka halaman, sistem membaca data semester 4 dan konten kelas
+To-be: publik membuka halaman, sistem membaca data semester aktif pilihan
+admin dan konten kelas
 dari Turso, lalu menampilkan section profil/jadwal/pengumuman/tugas/galeri.
 Admin login Google, whitelist diperiksa, form dikirim ke server action, session
 diverifikasi ulang di server, input divalidasi, data disimpan, halaman publik
@@ -108,6 +113,7 @@ erDiagram
 Mata kuliah dipisah dari slot jadwal (normalisasi): satu mata kuliah dapat punya
 slot teori dan praktikum di hari berbeda tanpa mengulang nama/SKS. Tujuh mata
 kuliah resmi semester 4 (24 SKS) di-seed sekali dengan penanda `site_meta`.
+Setting semester aktif juga disimpan di `site_meta` (key `active_semester`).
 Tabel lama `materials` dipertahankan tetapi tidak ditampilkan di v1; tidak ada
 tabel anggota. Pemetaan MVC: ERD menjadi tabel Turso, use case admin menjadi
 server action (controller), halaman menjadi view.
@@ -127,7 +133,8 @@ server action (controller), halaman menjadi view.
 
 - Unit/integrasi (`npm test`): whitelist admin, schema lama + baru tanpa tabel
   anggota, data materials lama tidak terhapus, seed semester 4 (7 mata kuliah,
-  24 SKS, 4 praktikum), semester 3 tidak tampil aktif, mutasi v1, foto private
+  24 SKS, 4 praktikum), default semester aktif 4, setting semester aktif
+  tersimpan dan nilai invalid ditolak, filter mengikuti setting, mutasi v1, foto private
   tidak bocor ke data publik/route gambar, penolakan input tidak valid,
   arsip tugas/pengumuman, tanggal WITA, label status perubahan.
 - Black-box: build production, jalankan lokal dengan DB kosong, cek halaman

@@ -47,12 +47,6 @@ export function getAcademicYear(date: Date): string {
   return `${year - 1}/${year}`;
 }
 
-export function getSemesterNumber(date: Date, angkatan: number): number {
-  const month = date.getMonth();
-  const academicStart = month >= 8 ? date.getFullYear() : date.getFullYear() - 1;
-  const isOdd = month >= 8 || month === 0;
-  return Math.max(1, (academicStart - angkatan) * 2 + (isOdd ? 1 : 2));
-}
 
 export function statusLabel(status: ScheduleStatus): string {
   return {

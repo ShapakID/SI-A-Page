@@ -1,9 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ACTIVE_SEMESTER, getAdminData, getClassData, getDbClient, getGalleryImage, initDb } from '../lib/db.ts';
 import {
-  createAnnouncement, createGalleryItem, createSchedule, createScheduleOverride,
-  createTask, deleteRow, setGalleryVisibility,
+  DEFAULT_ACTIVE_SEMESTER, getActiveSemester, getAdminData, getClassData,
+  getDbClient, getGalleryImage, initDb,
+} from '../lib/db.ts';
+import {
+  createAnnouncement, createCourse, createGalleryItem, createSchedule,
+  createScheduleOverride, createTask, deleteRow, setActiveSemester,
+  setGalleryVisibility,
 } from '../lib/mutations.ts';
 
 const email = 'admin@example.com';
@@ -13,7 +17,7 @@ const JPEG_1PX = Buffer.from(
   'base64',
 );
 
-test('initDb mempertahankan data lama, tanpa tabel anggota, semester 3 tidak aktif', async () => {
+test('initDb mempertahankan data lama, tanpa tabel anggota, default semester aktif 4', async () => {
   const db = getDbClient('file::memory:');
   await db.execute(`CREATE TABLE schedules (
     id INTEGER PRIMARY KEY AUTOINCREMENT, day_of_week INTEGER NOT NULL, subject TEXT NOT NULL,
@@ -43,8 +47,10 @@ test('initDb mempertahankan data lama, tanpa tabel anggota, semester 3 tidak akt
   );
   assert.equal(tables.rows.length, 0, 'anggota batal total: tabel members tidak dibuat');
 
-  const data = await getClassData(db, { semester: ACTIVE_SEMESTER, today: '2026-12-28' });
-  assert.equal(ACTIVE_SEMESTER, 4);
+  assert.equal(DEFAULT_ACTIVE_SEMESTER, 4);
+  assert.equal(await getActiveSemester(db), 4, 'default migrasi tetap 4');
+  const data = await getClassData(db, { today: '2026-12-28' });
+  assert.equal(data.activeSemester, 4);
   assert.equal(data.schedules.length, 0);
   assert.deepEqual(data.announcements, []);
   assert.deepEqual(data.gallery, []);
@@ -155,4 +161,66 @@ test('mutasi menolak input tidak valid dan entitas di luar v1', async () => {
     }),
     /visibilitas|public|private/i,
   );
+});
+
+test('semester aktif: setting admin tersimpan, invalid ditolak, filter mengikuti', async () => {
+  const db = getDbClient('file::memory:');
+  await initDb(db);
+  assert.equal(await getActiveSemester(db), 4, 'belum diatur admin: default 4');
+
+  // Jadwal semester 4 + mata kuliah semester 5 sebagai pembanding filter.
+  await createSchedule(db, {
+    day_of_week: 1, course_code: 'F14252015', kind: 'teori',
+    start_time: '07:30', end_time: '10:00', room: 'Ruang 1',
+  });
+  await createCourse(db, email, {
+    code: 'F14252020', name: 'Contoh Semester Lima', credits: 3, semester: 5,
+  });
+  await createSchedule(db, {
+    day_of_week: 2, course_code: 'F14252020', kind: 'teori',
+    start_time: '10:00', end_time: '12:00', room: 'Ruang 2',
+  });
+
+  let data = await getClassData(db, { today: '2026-12-28' });
+  assert.equal(data.activeSemester, 4);
+  assert.equal(data.courses.length, 7);
+  assert.deepEqual(data.schedules.map((slot) => slot.semester), [4]);
+
+  assert.equal(await setActiveSemester(db, { semester: '5' }), 5);
+  assert.equal(await getActiveSemester(db), 5, 'setting tersimpan di site_meta');
+  await initDb(db);
+  assert.equal(await getActiveSemester(db), 5, 'initDb tidak menimpa pilihan admin');
+
+  data = await getClassData(db, { today: '2026-12-28' });
+  assert.equal(data.activeSemester, 5);
+  assert.deepEqual(data.courses.map((c) => c.code), ['F14252020']);
+  assert.deepEqual(data.schedules.map((slot) => slot.semester), [5]);
+
+  const admin = await getAdminData(db);
+  assert.equal(admin.activeSemester, 5);
+  assert.equal(admin.courses.length, 8, 'data semester lain tidak dihapus');
+  assert.equal(admin.schedules.length, 2, 'jadwal semester lain tetap jadi arsip');
+
+  // Semester aktif kosong: publik kosong, bukan jatuh ke semester lain.
+  await setActiveSemester(db, { semester: 6 });
+  data = await getClassData(db, { today: '2026-12-28' });
+  assert.equal(data.activeSemester, 6);
+  assert.deepEqual(data.courses, []);
+  assert.deepEqual(data.schedules, []);
+
+  for (const invalid of [0, 15, 2.5, 'abc', '', null, undefined]) {
+    await assert.rejects(
+      () => setActiveSemester(db, { semester: invalid }),
+      /Semester aktif/,
+      `nilai ${String(invalid)} ditolak`,
+    );
+  }
+  assert.equal(await getActiveSemester(db), 6, 'nilai invalid tidak mengubah setting');
+
+  // Nilai rusak di DB (diutak-atik manual) jatuh ke default, bukan error.
+  await db.execute({
+    sql: "UPDATE site_meta SET value = 'rusak' WHERE key = 'active_semester'",
+    args: [],
+  });
+  assert.equal(await getActiveSemester(db), DEFAULT_ACTIVE_SEMESTER);
 });

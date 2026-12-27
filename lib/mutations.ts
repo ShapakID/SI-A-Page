@@ -1,4 +1,5 @@
 import type { Client } from '@libsql/client';
+import { ACTIVE_SEMESTER_KEY, MAX_SEMESTER, MIN_SEMESTER } from './db.ts';
 import {
   dateValue, deadlineValue, enumValue, intInRange, optionalText, optionalUrl,
   requiredText, timeValue,
@@ -40,6 +41,20 @@ export async function deleteRow(db: Client, entity: string, id: unknown): Promis
     }
   }
   await db.execute({ sql: `DELETE FROM ${table} WHERE id = ?`, args: [rowId] });
+}
+
+/**
+ * Setting semester aktif: menentukan mata kuliah + jadwal yang tampil di
+ * publik. Data semester lain tidak dihapus, hanya tidak ditampilkan.
+ */
+export async function setActiveSemester(db: Client, input: Record<string, unknown>): Promise<number> {
+  const semester = intInRange(input.semester, 'Semester aktif', MIN_SEMESTER, MAX_SEMESTER);
+  await db.execute({
+    sql: `INSERT INTO site_meta (key, value) VALUES (?, ?)
+          ON CONFLICT(key) DO UPDATE SET value = excluded.value`,
+    args: [ACTIVE_SEMESTER_KEY, String(semester)],
+  });
+  return semester;
 }
 
 export async function createCourse(db: Client, email: string, input: Record<string, unknown>) {

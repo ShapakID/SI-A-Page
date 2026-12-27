@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   formatDeadline, formatIndonesianDate, getAcademicYear, getDayOfWeek,
-  getSemesterNumber, getWitaToday, splitAnnouncements, splitTasks, statusLabel,
+  getWitaToday, splitAnnouncements, splitTasks, statusLabel,
 } from '../lib/ui-helpers.ts';
 import type { Announcement, Task } from '../lib/types.ts';
 
@@ -20,10 +20,8 @@ test('getWitaToday memakai Asia/Makassar, bukan timezone server', () => {
   });
 });
 
-test('semester dan tahun akademik angkatan 2025', () => {
-  assert.equal(getSemesterNumber(new Date(2026, 10, 15), 2025), 3);
+test('tahun akademik dari tanggal (semester aktif bukan ditebak dari tanggal)', () => {
   assert.equal(getAcademicYear(new Date(2026, 10, 15)), '2026/2027');
-  assert.equal(getSemesterNumber(new Date(2027, 3, 10), 2025), 4);
   assert.equal(getAcademicYear(new Date(2027, 3, 10)), '2026/2027');
 });
 

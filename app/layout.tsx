@@ -3,7 +3,7 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: 'SI-A · Sistem Informasi A Untad',
-  description: 'Profil, jadwal semester 4, pengumuman, tugas, dan galeri kelas Sistem Informasi A Universitas Tadulako angkatan 2025.',
+  description: 'Profil, jadwal mata kuliah, pengumuman, tugas, dan galeri kelas Sistem Informasi A Universitas Tadulako angkatan 2025.',
 };
 
 const THEME_INIT = `(function(){try{var t=localStorage.getItem('si-a-theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark');}}catch(e){}})();`;
