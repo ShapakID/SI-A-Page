@@ -1,86 +1,77 @@
-# Portal Mahasiswa Sistem Informasi A (SI-A)
+# SI-A — Website Kelas Sistem Informasi A
 
-Portal perkuliahan modern, ringan, dan zero AI slop untuk kelas Sistem Informasi A Universitas Tadulako.
-Dibangun menggunakan **Next.js 15 (App Router)**, **Tailwind CSS (Cal.com Design Tokens)**, **LibSQL / Turso SQLite**, dan **NextAuth Google OAuth**.
+Website kelas **Sistem Informasi A, Fakultas Teknik, Universitas Tadulako, angkatan 2025**.
+Versi rombak total (**v2 preview**): pusat info harian dan profil kelas dalam satu
+halaman colorful beranimasi, dengan mode gelap.
 
----
+Stack: Next.js 15 (App Router), Tailwind CSS, Turso/LibSQL, NextAuth Google OAuth.
 
-## Fitur Utama
+## Fitur v1
 
-1. **Jadwal Kuliah Dinamis (Konfirmasi H-1)**
-   - Jadwal harian otomatis mendeteksi hari aktif (WITA UTC+8).
-   - Dukungan update instan oleh pengurus kelas jika dosen konfirmasi online, ganti jam/ruang, atau batal.
-   - Jadwal mingguan lengkap Senin - Jumat dengan filter hari responsif.
-2. **Personal Task Tracker**
-   - Daftar tugas, proyek besar, dan UTS/UAS terintegrasi.
-   - Mahasiswa umum dapat menandai tugas yang selesai secara mandiri tanpa login (tersimpan di `localStorage` per browser).
-   - Tautan langsung ke Google Classroom / form pengumpulan tugas.
-3. **Repositori & Arsip Berkas**
-   - Materi slide kuliah, e-book, rangkuman, dan rekaman kelas.
-   - Filter pencarian instan dan arsip lintas semester (Semester 1, 2, dan 3 aktif).
-   - Terintegrasi langsung dengan link Google Drive.
-4. **Keamanan & Role Berbasis Google OAuth**
-   - **Mahasiswa (Public)**: Langsung akses tanpa registrasi atau login. Aman untuk repositori publik GitHub.
-   - **Admin / Pengurus (PJ Kelas)**: Login via akun Google dengan perlindungan server-side whitelist (`ADMIN_EMAILS`).
+- **Publik** (tanpa login): profil kelas (nama kelas, angkatan, program studi;
+  logo kelas belum dibuat, tampil placeholder SI-A), mata kuliah semester 4
+  (7 mata kuliah, 24 SKS), jadwal semester 4 begitu admin mengisi hari/jam/ruang/dosen
+  (praktikum punya slot terpisah; perubahan online/pindah ruang/ganti jam/batal
+  tampil sebagai perubahan terdekat), pengumuman (pin + terbaru, sisanya arsip publik),
+  tugas urut deadline terdekat (yang lewat deadline masuk arsip publik),
+  dan galeri foto public. Semester 3 sudah selesai dan tidak tampil sebagai jadwal aktif.
+- **Admin** (`/admin`): login Google, hanya email di `ADMIN_EMAILS` yang boleh masuk.
+  Admin menambah/menghapus mata kuliah, slot jadwal, perubahan jadwal, pengumuman,
+  dan tugas; mengisi dosen; serta upload foto galeri langsung (dikompres di browser,
+  maksimal 2 MB setelah kompresi) dan mengatur tiap foto menjadi public/private.
+  Foto private hanya bisa dilihat admin yang login. Session diverifikasi di server
+  pada setiap mutasi.
+- **Di luar v1**: anggota dan struktur kelas dibatalkan total (tidak ada nama/NIM
+  anggota di website), materi/link menyusul. Section yang belum diisi menampilkan
+  empty state; tidak ada data contoh.
 
----
+## Data lama
 
-## Desain Anti AI-Slop (Cal.com Style)
+Tabel lama `schedules`, `schedule_overrides`, `tasks`, dan `materials` dipertahankan
+apa adanya, jadi data yang sudah ada di Turso tetap terbaca setelah rombak.
+`materials` di luar v1: datanya tidak dihapus, hanya tidak ditampilkan.
+Tabel baru `courses`, `announcements`, `gallery_items`, dan `site_meta` dibuat
+otomatis dengan `IF NOT EXISTS`; kolom tambahan ditambah bila belum ada.
+Tujuh mata kuliah resmi semester 4 di-seed sekali (hari/jam/ruang/dosen menyusul,
+diisi admin). Tidak ada migrasi yang menghapus data.
 
-Website ini menolak tren AI slop (tidak ada gradient ungu-biru norak, tidak ada glassmorphism blur, tidak ada emoji dekoratif acak, tidak ada animasi berlebihan).
-- Kontras tinggi dan bersih (`#111111` di atas `#ffffff`).
-- Hairline border presisi 1px (`#e5e7eb`).
-- Tipografi angka tabular (`tabular-nums`) untuk jadwal kuliah dan jam.
-- Card dengan sudut rounded natural (8px - 12px) dan shadow halus.
+Rancangan ringkasnya ada di `docs/rancangan-si-a-v2.md`. Semester aktif diatur
+konstanta `ACTIVE_SEMESTER` di `lib/db.ts` (saat ini 4).
 
----
+## Environment variables
 
-## Konfigurasi Lingkungan (Environment Variables)
+Nama env sama seperti deployment Vercel sebelumnya:
 
-Untuk deployment di Vercel atau lokal, siapkan environment variable berikut:
+| Variable | Keterangan |
+|---|---|
+| `TURSO_DATABASE_URL` | URL database LibSQL/Turso |
+| `TURSO_AUTH_TOKEN` | Token Turso |
+| `NEXTAUTH_URL` | URL dasar aplikasi |
+| `NEXTAUTH_SECRET` | Secret sesi NextAuth |
+| `GOOGLE_CLIENT_ID` | OAuth Client ID Google |
+| `GOOGLE_CLIENT_SECRET` | OAuth Client Secret Google |
+| `ADMIN_EMAILS` | Email admin, pisahkan dengan koma |
+| `ALLOW_DEV_LOGIN` | Nama env lama; dipertahankan, v2 tidak memakai login dev |
+| `NEXT_PUBLIC_ANGKATAN` | Tahun angkatan, mis. `2025` |
 
-| Variable | Deskripsi | Contoh |
-|---|---|---|
-| `TURSO_DATABASE_URL` | URL database LibSQL / Turso | `libsql://si-a-db-username.turso.io` |
-| `TURSO_AUTH_TOKEN` | Token autentikasi Turso | `eyJhbGciOi...` |
-| `NEXTAUTH_URL` | URL dasar aplikasi | `https://si-a-page.vercel.app` (prod) / `http://localhost:3000` (lokal) |
-| `NEXTAUTH_SECRET` | Kunci enkripsi token sesi NextAuth | String acak aman (`openssl rand -base64 32`) |
-| `GOOGLE_CLIENT_ID` | OAuth Client ID dari Google Cloud Console | `xxxx.apps.googleusercontent.com` |
-| `GOOGLE_CLIENT_SECRET` | OAuth Client Secret Google | `GOCSPX-xxxx` |
-| `ADMIN_EMAILS` | Daftar email Google admin/PJ (pisahkan dengan koma) | `shapak@gmail.com,pj1@gmail.com` |
-| `NEXT_PUBLIC_ANGKATAN` | Tahun angkatan mahasiswa. Semester & tahun akademik dihitung otomatis | `2025` |
+Lihat `.env.example`. Jangan commit nilai asli.
 
----
+## Menjalankan lokal
 
-## Cara Menjalankan Secara Lokal
+```bash
+cp .env.example .env.local   # lalu isi; untuk coba UI saja, kosongkan TURSO_* agar memakai file:local.db
+npm install
+npm test
+npm run build
+npm run dev
+```
 
-1. Salin template environment variables:
-   ```bash
-   cp .env.example .env.local
-   ```
-2. Install dependensi:
-   ```bash
-   npm install
-   ```
-3. Jalankan unit test:
-   ```bash
-   npm test
-   ```
-4. Jalankan development server:
-   ```bash
-   npm run dev
-   ```
-   Buka `http://localhost:3000` di browser.
+Buka `http://localhost:3000`. Panel admin ada di `/admin` dan membutuhkan Google OAuth
+dengan redirect URI `http://localhost:3000/api/auth/callback/google`.
 
----
+## Deploy
 
-## Panduan Deploy ke Vercel
-
-1. **Import Repositori**: Hubungkan akun Vercel dengan repositori GitHub `https://github.com/ShapakID/SI-A-Page`.
-2. **Isi Environment Variables**: Masukkan 8 variabel di atas pada menu Settings > Environment Variables di Vercel Dashboard.
-3. **Google Cloud Console Settings**:
-   - Di tab **Credentials > Authorized redirect URIs**, tambahkan:
-     - `https://si-a-page.vercel.app/api/auth/callback/google`
-     - `http://localhost:3000/api/auth/callback/google` (untuk lokal)
-4. **Deploy**: Klik tombol Deploy. Build akan berjalan otomatis dan siap diakses.
-
+Deployment Vercel yang sudah ada dapat memakai environment variables yang sama.
+Tambahkan redirect URI production `https://<domain>/api/auth/callback/google` di Google
+Cloud Console. Cek `GET /api/health` untuk memastikan env lengkap dan database terhubung
+(endpoint ini hanya melaporkan nama env yang kosong, bukan nilainya).

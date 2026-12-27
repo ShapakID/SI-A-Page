@@ -5,16 +5,8 @@ export const dynamic = 'force-dynamic';
 
 export default function AdminLoginPage() {
   return (
-    <div className="min-h-screen bg-canvas-subtle flex flex-col justify-center items-center px-4">
-      <Suspense
-        fallback={
-          <div className="text-xs text-ink-muted animate-pulse">
-            Memuat formulir login...
-          </div>
-        }
-      >
-        <LoginForm />
-      </Suspense>
-    </div>
+    <Suspense fallback={<p className="grid min-h-screen place-items-center font-bold">Memuat login…</p>}>
+      <LoginForm />
+    </Suspense>
   );
 }

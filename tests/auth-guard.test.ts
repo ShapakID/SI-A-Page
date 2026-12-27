@@ -1,52 +1,24 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isEmailWhitelisted, assertAdminSession } from '../lib/auth-guard.ts';
+import { assertAdminSession, isEmailWhitelisted } from '../lib/auth-guard.ts';
 
-test('isEmailWhitelisted: returns true for matching emails regardless of casing and spaces', () => {
-  const whitelist = 'shapak@gmail.com, admin_sia@untad.ac.id , ketua_kelas@gmail.com';
-
-  assert.strictEqual(isEmailWhitelisted('shapak@gmail.com', whitelist), true);
-  assert.strictEqual(isEmailWhitelisted('SHAPAK@GMAIL.COM', whitelist), true);
-  assert.strictEqual(isEmailWhitelisted('  admin_sia@untad.ac.id  ', whitelist), true);
-  assert.strictEqual(isEmailWhitelisted('ketua_kelas@gmail.com', whitelist), true);
+test('whitelist email tidak peka huruf besar/kecil dan spasi', () => {
+  assert.equal(isEmailWhitelisted(' Admin@Example.com ', 'admin@example.com, pj@example.com'), true);
+  assert.equal(isEmailWhitelisted('lain@example.com', 'admin@example.com'), false);
+  assert.equal(isEmailWhitelisted('admin@example.com', undefined), false);
+  assert.equal(isEmailWhitelisted(null, 'admin@example.com'), false);
 });
 
-test('isEmailWhitelisted: returns false for non-whitelisted or invalid emails', () => {
-  const whitelist = 'shapak@gmail.com, admin_sia@untad.ac.id';
+test('assertAdminSession hanya memakai ADMIN_EMAILS dari env', () => {
+  process.env.ADMIN_EMAILS = 'admin@example.com';
+  assert.equal(assertAdminSession({ user: { email: 'ADMIN@example.com', name: 'Admin' } }).email, 'admin@example.com');
+  assert.throws(() => assertAdminSession({ user: { email: 'lain@example.com' } }), /Unauthorized/);
+  assert.throws(() => assertAdminSession(null), /Unauthorized/);
 
-  assert.strictEqual(isEmailWhitelisted('random_user@gmail.com', whitelist), false);
-  assert.strictEqual(isEmailWhitelisted('', whitelist), false);
-  assert.strictEqual(isEmailWhitelisted(null, whitelist), false);
-  assert.strictEqual(isEmailWhitelisted(undefined, whitelist), false);
-  assert.strictEqual(isEmailWhitelisted('shapak@gmail.com', ''), false);
-  assert.strictEqual(isEmailWhitelisted('shapak@gmail.com', undefined), false);
-});
-
-test('assertAdminSession: returns admin profile when session email is whitelisted', () => {
-  process.env.ADMIN_EMAILS = 'shapak@gmail.com, pj@untad.ac.id';
-
-  const validSession = {
-    user: {
-      email: 'Shapak@Gmail.com',
-      name: 'Shapak Admin',
-    },
-  };
-
-  const admin = assertAdminSession(validSession);
-  assert.strictEqual(admin.email, 'shapak@gmail.com');
-  assert.strictEqual(admin.name, 'Shapak Admin');
-});
-
-test('assertAdminSession: throws Unauthorized error when session is null or email is not whitelisted', () => {
-  process.env.ADMIN_EMAILS = 'shapak@gmail.com, pj@untad.ac.id';
-
-  assert.throws(() => assertAdminSession(null), { message: 'Unauthorized: Session missing' });
-  assert.throws(() => assertAdminSession({ user: {} }), { message: 'Unauthorized: Missing user email' });
+  delete process.env.ADMIN_EMAILS;
   assert.throws(
-    () =>
-      assertAdminSession({
-        user: { email: 'stranger@gmail.com', name: 'Stranger' },
-      }),
-    { message: 'Unauthorized: Email stranger@gmail.com not whitelisted' }
+    () => assertAdminSession({ user: { email: 'admin@example.com' } }),
+    /Unauthorized/,
+    'tanpa env tidak boleh ada fallback email bawaan kode',
   );
 });

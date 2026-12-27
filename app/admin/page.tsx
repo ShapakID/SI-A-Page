@@ -1,111 +1,363 @@
-import { getServerSession } from 'next-auth';
-import { redirect } from 'next/navigation';
-import { authOptions } from '@/auth';
-import { isEmailWhitelisted, DEFAULT_ADMIN_EMAILS } from '@/lib/auth-guard';
-import { getSemesterNumber } from '@/lib/ui-helpers';
-import { getDbClient, initDb } from '@/lib/db';
-import type { Schedule, ScheduleOverride, Task, Material } from '@/lib/types';
 import Link from 'next/link';
-import { AdminDashboardTabs } from '@/components/admin/AdminDashboardTabs';
-import { ArrowLeft, ShieldCheck, LogOut, LayoutDashboard } from 'lucide-react';
+import { redirect } from 'next/navigation';
+import { getServerSession } from 'next-auth';
+import { ArrowLeft, LogOut, Trash2 } from 'lucide-react';
+import { authOptions } from '@/auth';
+import {
+  addAnnouncement, addCourse, addSchedule, addScheduleOverride, addTask,
+  removeRow, setCourseLecturer, toggleGalleryVisibility,
+} from '@/app/actions/admin-actions';
+import { GalleryUploadForm } from '@/components/GalleryUploadForm';
+import { ThemeToggle } from '@/components/ThemeToggle';
+import { isEmailWhitelisted } from '@/lib/auth-guard';
+import { ACTIVE_SEMESTER, getAdminData, getDbClient } from '@/lib/db';
+import { DAY_NAMES, formatDeadline } from '@/lib/ui-helpers';
 
 export const dynamic = 'force-dynamic';
 
-export default async function AdminDashboardPage() {
-  let session = null;
-  try {
-    session = await getServerSession(authOptions);
-  } catch (error) {
-    console.error('[admin] getServerSession failed:', error);
-    redirect('/admin/login');
-  }
+const inputCls = 'mt-1 min-h-11 w-full border-2 border-ink bg-card px-3 py-2 font-semibold';
+const labelCls = 'block text-sm font-bold';
 
-  const adminWhitelist = process.env.ADMIN_EMAILS || DEFAULT_ADMIN_EMAILS;
-  if (!session?.user?.email || !isEmailWhitelisted(session.user.email, adminWhitelist)) {
-    redirect('/admin/login');
-  }
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return <label className={labelCls}>{label}{children}</label>;
+}
 
-  const db = getDbClient();
-  await initDb(db);
+function Submit({ children, color = 'bg-sunny' }: { children: string; color?: string }) {
+  return (
+    <button className={`btn-pop min-h-11 border-2 border-ink px-4 py-2.5 font-black text-[#1d1b2e] shadow-popSm ${color}`}>
+      {children}
+    </button>
+  );
+}
 
-  const schedulesRes = await db.execute('SELECT * FROM schedules ORDER BY day_of_week ASC, start_time ASC');
-  const schedules = schedulesRes.rows as unknown as Schedule[];
+function DeleteForm({ entity, id, section, label }: { entity: string; id: number; section: string; label: string }) {
+  return (
+    <form action={removeRow}>
+      <input type="hidden" name="entity" value={entity} />
+      <input type="hidden" name="id" value={id} />
+      <input type="hidden" name="section" value={section} />
+      <button aria-label={`Hapus ${label}`} title={`Hapus ${label}`}
+        className="grid h-11 w-11 shrink-0 place-items-center border-2 border-ink bg-card text-coral hover:bg-rose-100 dark:text-rose-300 dark:hover:bg-rose-950">
+        <Trash2 className="h-4 w-4" />
+      </button>
+    </form>
+  );
+}
 
-  const overridesRes = await db.execute('SELECT * FROM schedule_overrides ORDER BY date DESC');
-  const overrides = overridesRes.rows as unknown as ScheduleOverride[];
+function Section({ id, title, color, children }: {
+  id: string; title: string; color: string; children: React.ReactNode;
+}) {
+  return (
+    <section id={id} className="scroll-mt-24 border-2 border-ink bg-card shadow-pop">
+      <h2 className={`border-b-2 border-ink px-5 py-3 font-display text-xl font-black ${color}`}>{title}</h2>
+      <div className="space-y-6 px-5 py-5">{children}</div>
+    </section>
+  );
+}
 
-  const tasksRes = await db.execute('SELECT * FROM tasks ORDER BY deadline ASC');
-  const tasks = tasksRes.rows as unknown as Task[];
+function RowList({ children, empty }: { children: React.ReactNode; empty: string }) {
+  const has = Array.isArray(children) ? children.length > 0 : Boolean(children);
+  if (!has) return <p className="border border-dashed border-ink/35 px-4 py-3 text-sm text-ink/65">{empty}</p>;
+  return <ul className="divide-y divide-ink/12 border border-ink/20">{children}</ul>;
+}
 
-  const materialsRes = await db.execute('SELECT * FROM materials ORDER BY semester DESC, id DESC');
-  const materials = materialsRes.rows as unknown as Material[];
+export default async function AdminPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ ok?: string; error?: string }>;
+}) {
+  const params = await searchParams;
+  const session = await getServerSession(authOptions).catch(() => null);
+  if (!session?.user?.email || !isEmailWhitelisted(session.user.email)) redirect('/admin/login');
 
-  const angkatan = Number(process.env.NEXT_PUBLIC_ANGKATAN || 2025);
-  const activeSemester = getSemesterNumber(new Date(), angkatan);
-  const subjects = Array.from(new Set(schedules.map((s) => s.subject))).sort();
+  const data = await getAdminData(getDbClient());
+  const semester = ACTIVE_SEMESTER;
+  const sections = [
+    ['Jadwal', '#jadwal'], ['Pengumuman', '#pengumuman'], ['Tugas', '#tugas'], ['Galeri', '#galeri'],
+  ] as const;
 
   return (
-    <div className="min-h-screen bg-canvas pb-24">
-      {/* Modern SaaS Header */}
-      <header className="border-b border-hairline bg-canvas/80 backdrop-blur-md sticky top-0 z-30">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Link
-              href="/"
-              className="text-xs font-medium text-ink-muted hover:text-ink flex items-center gap-1.5 transition-colors bg-neutral-100 dark:bg-neutral-800 py-1.5 px-3 rounded-xl"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Portal SI-A</span>
-            </Link>
-            <div className="h-4 w-px bg-hairline" />
-            <div className="flex items-center gap-2">
-              <div className="p-1.5 rounded-lg bg-neutral-100 dark:bg-neutral-800 text-ink">
-                <ShieldCheck className="w-4 h-4" />
-              </div>
-              <span className="text-sm font-bold text-ink">Dashboard Admin</span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-4">
-            <span className="text-xs font-mono text-ink-muted bg-neutral-100 dark:bg-neutral-800/60 px-3 py-1.5 rounded-xl border border-hairline hidden sm:inline">
-              {session.user.email}
-            </span>
-            <Link
-              href="/api/auth/signout"
-              className="px-3.5 py-1.5 text-xs font-semibold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/30 hover:bg-red-100 dark:hover:bg-red-900/40 rounded-xl flex items-center gap-1.5 transition-colors border border-red-200 dark:border-red-900/30"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-              <span>Keluar</span>
-            </Link>
-          </div>
+    <div className="min-h-screen">
+      <header className="sticky top-0 z-40 border-b-2 border-ink bg-paper/95 backdrop-blur">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <Link href="/" className="inline-flex items-center gap-1.5 font-black"><ArrowLeft className="h-4 w-4" /> SI-A</Link>
+          <span className="border-2 border-ink bg-sunny px-2 py-1 text-[11px] font-black uppercase text-[#1d1b2e]">v2 preview</span>
+          <ThemeToggle />
+          <span className="hidden max-w-56 truncate text-sm font-semibold text-ink/70 sm:block">{session.user.email}</span>
+          <Link href="/api/auth/signout" className="btn-pop inline-flex min-h-11 items-center gap-1.5 border-2 border-ink bg-card px-3 py-2 text-sm font-black shadow-popSm">
+            <LogOut className="h-4 w-4" /> Keluar
+          </Link>
         </div>
+        <nav aria-label="Bagian admin" className="mx-auto flex max-w-5xl gap-1 overflow-x-auto px-4 pb-2 sm:px-6">
+          {sections.map(([label, href]) => (
+            <a key={href} href={href} className="shrink-0 border border-ink/30 bg-card px-2.5 py-1.5 text-xs font-bold">{label}</a>
+          ))}
+        </nav>
       </header>
 
-      {/* Main Container */}
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 space-y-8">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-neutral-900 text-white dark:bg-neutral-900/80 p-8 rounded-3xl relative overflow-hidden shadow-2xl">
-          <div className="space-y-2 relative z-10">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-white/80 text-[11px] font-medium tracking-wide">
-              <LayoutDashboard className="w-3.5 h-3.5" />
-              <span>Pengurus Kelas SI-A 2025</span>
-            </div>
-            <h1 className="text-2xl font-bold tracking-tight">Pusat Kendali Portal</h1>
-            <p className="text-xs text-neutral-400 max-w-lg leading-relaxed">
-              Kelola seluruh data perkuliahan secara langsung. Perubahan akan instan tersambung ke seluruh mahasiswa SI-A.
-            </p>
-          </div>
+      <main className="mx-auto max-w-5xl space-y-8 px-4 py-8 sm:px-6">
+        <div>
+          <h1 className="font-display text-4xl font-black">Panel admin SI-A</h1>
+          <p className="mt-2 max-w-2xl text-ink/75">
+            Tambah dan hapus data kelas di sini. Perubahan langsung tampil di halaman publik.
+            Untuk mengubah data, hapus lalu tambahkan lagi.
+          </p>
         </div>
 
-        {/* Tabbed Control Dashboard */}
-        <AdminDashboardTabs
-          schedules={schedules}
-          overrides={overrides}
-          tasks={tasks}
-          materials={materials}
-          adminEmail={session.user.email}
-          activeSemester={activeSemester}
-          subjects={subjects}
-        />
+        {params.ok ? <p role="status" className="border-2 border-ink bg-teal-100 px-4 py-3 font-bold text-[#1d1b2e] shadow-popSm">{params.ok}</p> : null}
+        {params.error ? <p role="alert" className="border-2 border-ink bg-rose-100 px-4 py-3 font-bold text-[#1d1b2e] shadow-popSm">{params.error}</p> : null}
+
+        <Section id="jadwal" title={`Mata kuliah & jadwal semester ${semester}`} color="bg-yellow-200 dark:bg-yellow-950">
+          <div>
+            <h3 className="font-black">Mata kuliah semester {semester}</h3>
+            <p className="mt-1 text-sm text-ink/70">
+              Tujuh mata kuliah resmi semester 4 sudah terisi. Isi dosen dan slot jadwalnya begitu resmi diumumkan.
+            </p>
+            <div className="mt-4">
+              <RowList empty="Belum ada mata kuliah.">
+                {data.courses.filter((c) => c.semester === semester).map((c) => (
+                  <li key={c.id} className="flex items-center gap-3 px-4 py-3">
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-bold">{c.name}</span>
+                      <span className="block text-sm text-ink/65">
+                        {c.code} · {c.credits} SKS · {c.has_practicum ? 'Ada praktikum' : 'Tanpa praktikum'}
+                        {c.lecturer ? ` · ${c.lecturer}` : ' · Dosen menyusul'}
+                      </span>
+                    </span>
+                    <DeleteForm entity="courses" id={c.id} section="jadwal" label={c.name} />
+                  </li>
+                ))}
+              </RowList>
+            </div>
+            <form action={setCourseLecturer} className="mt-4 grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+              <Field label="Mata kuliah">
+                <select name="course_code" required className={inputCls}>
+                  <option value="">Pilih mata kuliah</option>
+                  {data.courses.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
+                </select>
+              </Field>
+              <Field label="Nama dosen"><input name="lecturer" maxLength={160} className={inputCls} placeholder="Kosongkan untuk mengosongkan" /></Field>
+              <Submit color="bg-violet-200">Simpan dosen</Submit>
+            </form>
+            <details className="mt-4 border border-ink/25 px-4 py-3">
+              <summary className="cursor-pointer font-bold">Tambah mata kuliah lain</summary>
+              <form action={addCourse} className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <Field label="Kode"><input name="code" required maxLength={20} className={inputCls} /></Field>
+                <Field label="Nama mata kuliah"><input name="name" required maxLength={160} className={inputCls} /></Field>
+                <Field label="SKS"><input name="credits" type="number" min={1} max={10} required className={inputCls} /></Field>
+                <Field label="Semester"><input name="semester" type="number" min={1} max={14} defaultValue={semester} required className={inputCls} /></Field>
+                <Field label="Dosen (opsional)"><input name="lecturer" maxLength={160} className={inputCls} /></Field>
+                <label className="flex min-h-11 items-center gap-2 self-end font-bold">
+                  <input name="has_practicum" type="checkbox" className="h-5 w-5 accent-[#6d28d9]" /> Ada praktikum
+                </label>
+                <div><Submit>Tambah mata kuliah</Submit></div>
+              </form>
+            </details>
+          </div>
+
+          <div className="border-t-2 border-dashed border-ink/25 pt-5">
+            <h3 className="font-black">Slot jadwal</h3>
+            <p className="mt-1 text-sm text-ink/70">Satu slot untuk teori, satu slot lagi untuk praktikum bila harinya berbeda.</p>
+            <form action={addSchedule} className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <Field label="Mata kuliah">
+                <select name="course_code" required className={inputCls}>
+                  <option value="">Pilih mata kuliah</option>
+                  {data.courses.map((c) => <option key={c.code} value={c.code}>{c.name} (Semester {c.semester})</option>)}
+                </select>
+              </Field>
+              <Field label="Jenis sesi">
+                <select name="kind" className={inputCls} defaultValue="teori">
+                  <option value="teori">Teori</option><option value="praktikum">Praktikum</option>
+                </select>
+              </Field>
+              <Field label="Ruang"><input name="room" required maxLength={80} className={inputCls} /></Field>
+              <Field label="Hari">
+                <select name="day_of_week" className={inputCls} defaultValue="1">
+                  {DAY_NAMES.map((day, i) => <option key={day} value={i + 1}>{day}</option>)}
+                </select>
+              </Field>
+              <Field label="Jam mulai"><input name="start_time" type="time" required className={inputCls} /></Field>
+              <Field label="Jam selesai"><input name="end_time" type="time" required className={inputCls} /></Field>
+              <Field label="Dosen sesi (opsional)"><input name="lecturer" maxLength={160} className={inputCls} /></Field>
+              <div className="flex items-end"><Submit>Tambah slot jadwal</Submit></div>
+            </form>
+            <div className="mt-4">
+              <RowList empty="Belum ada slot jadwal semester ini.">
+                {data.schedules.filter((slot) => slot.semester === semester).map((slot) => (
+                  <li key={slot.id} className="flex items-center gap-3 px-4 py-3">
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-bold">{slot.subject}{slot.kind === 'praktikum' ? ' · Praktikum' : ''}</span>
+                      <span className="block text-sm text-ink/65">
+                        {DAY_NAMES[slot.day_of_week - 1]} {slot.start_time}–{slot.end_time} · {slot.room}
+                        {slot.lecturer ? ` · ${slot.lecturer}` : ''}
+                      </span>
+                    </span>
+                    <DeleteForm entity="schedules" id={slot.id} section="jadwal" label={slot.subject} />
+                  </li>
+                ))}
+              </RowList>
+            </div>
+          </div>
+
+          <div className="border-t-2 border-dashed border-ink/25 pt-5">
+            <h3 className="font-black">Perubahan jadwal pada tanggal tertentu</h3>
+            <p className="mt-1 text-sm text-ink/70">Untuk kelas online, pindah ruang, ganti jam, atau batal pada satu tanggal.</p>
+            <form action={addScheduleOverride} className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <Field label="Slot jadwal">
+                <select name="schedule_id" required className={inputCls}>
+                  <option value="">Pilih slot</option>
+                  {data.schedules.filter((slot) => slot.semester === semester).map((slot) => (
+                    <option key={slot.id} value={slot.id}>{slot.subject} — {DAY_NAMES[slot.day_of_week - 1]} {slot.start_time}</option>
+                  ))}
+                </select>
+              </Field>
+              <Field label="Tanggal"><input name="date" type="date" required className={inputCls} /></Field>
+              <Field label="Status">
+                <select name="status" className={inputCls} defaultValue="online">
+                  <option value="online">Online</option>
+                  <option value="room_changed">Pindah ruang</option>
+                  <option value="time_changed">Ganti jam</option>
+                  <option value="cancelled">Batal</option>
+                  <option value="normal">Sesuai jadwal</option>
+                </select>
+              </Field>
+              <Field label="Jam mulai (kosongkan = tetap)"><input name="start_time" type="time" className={inputCls} /></Field>
+              <Field label="Jam selesai (kosongkan = tetap)"><input name="end_time" type="time" className={inputCls} /></Field>
+              <Field label="Ruang / tautan kelas"><input name="room" maxLength={80} className={inputCls} placeholder="Kosongkan bila tetap" /></Field>
+              <Field label="Catatan"><input name="note" maxLength={500} className={inputCls} /></Field>
+              <div className="flex items-end"><Submit color="bg-violet-200">Simpan perubahan</Submit></div>
+            </form>
+            <div className="mt-4">
+              <RowList empty="Belum ada perubahan jadwal.">
+                {data.overrides.map((o) => (
+                  <li key={o.id} className="flex items-center gap-3 px-4 py-3">
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-bold">{o.subject} · {o.date}</span>
+                      <span className="block text-sm text-ink/65">{o.status} · {o.start_time}–{o.end_time} · {o.room}{o.note ? ` · ${o.note}` : ''}</span>
+                    </span>
+                    <DeleteForm entity="schedule_overrides" id={o.id} section="jadwal" label={`perubahan ${o.subject}`} />
+                  </li>
+                ))}
+              </RowList>
+            </div>
+          </div>
+
+          {data.schedules.some((slot) => slot.semester < semester) ? (
+            <details className="border border-ink/25 px-4 py-3">
+              <summary className="cursor-pointer font-bold">
+                Arsip jadwal semester sebelumnya ({data.schedules.filter((slot) => slot.semester < semester).length} slot, tidak ditampilkan di publik)
+              </summary>
+              <ul className="mt-3 divide-y divide-ink/12">
+                {data.schedules.filter((slot) => slot.semester < semester).map((slot) => (
+                  <li key={slot.id} className="flex items-center gap-3 py-2.5">
+                    <span className="min-w-0 flex-1 text-sm">
+                      <span className="font-bold">{slot.subject}</span>
+                      <span className="block text-ink/65">Semester {slot.semester} · {DAY_NAMES[slot.day_of_week - 1]} {slot.start_time}–{slot.end_time} · {slot.room}</span>
+                    </span>
+                    <DeleteForm entity="schedules" id={slot.id} section="jadwal" label={slot.subject} />
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ) : null}
+        </Section>
+
+        <Section id="pengumuman" title="Pengumuman" color="bg-pink-200 dark:bg-pink-950">
+          <form action={addAnnouncement} className="grid gap-3">
+            <Field label="Judul"><input name="title" required maxLength={180} className={inputCls} /></Field>
+            <Field label="Isi pengumuman"><textarea name="body" required maxLength={3000} rows={4} className={inputCls} /></Field>
+            <div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
+              <Field label="Tautan (opsional)"><input name="link_url" type="url" placeholder="https://…" className={inputCls} /></Field>
+              <label className="flex min-h-11 items-center gap-2 font-bold">
+                <input name="pinned" type="checkbox" className="h-5 w-5 accent-[#6d28d9]" /> Sematkan di atas
+              </label>
+            </div>
+            <div><Submit color="bg-pink-200 dark:bg-pink-950">Tambah pengumuman</Submit></div>
+          </form>
+          <RowList empty="Belum ada pengumuman.">
+            {data.announcements.map((a) => (
+              <li key={a.id} className="flex items-center gap-3 px-4 py-3">
+                <span className="min-w-0 flex-1">
+                  <span className="block font-bold">{a.pinned ? 'Disematkan · ' : ''}{a.title}</span>
+                  <span className="block truncate text-sm text-ink/65">{a.body}</span>
+                </span>
+                <DeleteForm entity="announcements" id={a.id} section="pengumuman" label={a.title} />
+              </li>
+            ))}
+          </RowList>
+        </Section>
+
+        <Section id="tugas" title="Tugas" color="bg-orange-200 dark:bg-orange-950">
+          <form action={addTask} className="grid gap-3 sm:grid-cols-2">
+            <Field label="Judul tugas"><input name="title" required maxLength={180} className={inputCls} /></Field>
+            <Field label="Mata kuliah">
+              <input name="subject" required maxLength={160} list="daftar-mata-kuliah" className={inputCls} />
+              <datalist id="daftar-mata-kuliah">
+                {data.courses.filter((c) => c.semester === semester).map((c) => <option key={c.code} value={c.name} />)}
+              </datalist>
+            </Field>
+            <Field label="Kategori">
+              <select name="category" className={inputCls} defaultValue="tugas">
+                <option value="tugas">Tugas</option><option value="project">Project</option><option value="uts_uas">UTS / UAS</option>
+              </select>
+            </Field>
+            <Field label="Deadline (WITA)"><input name="deadline" type="datetime-local" required className={inputCls} /></Field>
+            <Field label="Tautan pengumpulan (opsional)"><input name="submission_url" type="url" placeholder="https://…" className={inputCls} /></Field>
+            <Field label="Status">
+              <select name="status" className={inputCls} defaultValue="active">
+                <option value="active">Aktif</option><option value="closed">Ditutup</option>
+              </select>
+            </Field>
+            <div className="sm:col-span-2"><Field label="Deskripsi (opsional)"><textarea name="description" maxLength={2000} rows={3} className={inputCls} /></Field></div>
+            <div><Submit color="bg-orange-200 dark:bg-orange-950">Tambah tugas</Submit></div>
+          </form>
+          <RowList empty="Belum ada tugas.">
+            {data.tasks.map((t) => (
+              <li key={t.id} className="flex items-center gap-3 px-4 py-3">
+                <span className="min-w-0 flex-1">
+                  <span className="block font-bold">{t.title}</span>
+                  <span className="block text-sm text-ink/65">{t.subject} · {formatDeadline(t.deadline)} · {t.status}</span>
+                </span>
+                <DeleteForm entity="tasks" id={t.id} section="tugas" label={t.title} />
+              </li>
+            ))}
+          </RowList>
+        </Section>
+
+        <Section id="galeri" title="Galeri" color="bg-yellow-200 dark:bg-yellow-950">
+          <p className="text-sm text-ink/70">
+            Upload foto langsung dari HP/laptop. Foto dikompres otomatis sebelum disimpan.
+            Foto private hanya bisa dilihat admin yang login; foto public tampil di halaman utama.
+          </p>
+          <GalleryUploadForm />
+          <RowList empty="Belum ada foto galeri.">
+            {data.gallery.map((g) => (
+              <li key={g.id} className="flex items-center gap-3 px-4 py-3">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={g.has_image ? `/api/gallery/${g.id}` : g.image_url}
+                  alt=""
+                  className="h-12 w-16 shrink-0 border border-ink/25 object-cover"
+                />
+                <span className="min-w-0 flex-1">
+                  <span className="block font-bold">{g.title}</span>
+                  <span className="block text-sm text-ink/65">
+                    {g.visibility === 'private' ? 'Private — hanya admin' : 'Public'}
+                    {g.event_date ? ` · ${g.event_date}` : ''}
+                  </span>
+                </span>
+                <form action={toggleGalleryVisibility}>
+                  <input type="hidden" name="id" value={g.id} />
+                  <input type="hidden" name="visibility" value={g.visibility === 'private' ? 'public' : 'private'} />
+                  <button className="btn-pop min-h-11 shrink-0 border-2 border-ink bg-card px-3 py-2 text-sm font-black shadow-popSm">
+                    Jadikan {g.visibility === 'private' ? 'public' : 'private'}
+                  </button>
+                </form>
+                <DeleteForm entity="gallery_items" id={g.id} section="galeri" label={g.title} />
+              </li>
+            ))}
+          </RowList>
+        </Section>
       </main>
     </div>
   );

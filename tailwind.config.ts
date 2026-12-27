@@ -1,65 +1,33 @@
-import type { Config } from "tailwindcss";
+import type { Config } from 'tailwindcss';
 
 const config: Config = {
-  darkMode: "class",
-  content: [
-    "./pages/**/*.{js,ts,jsx,tsx,mdx}",
-    "./components/**/*.{js,ts,jsx,tsx,mdx}",
-    "./app/**/*.{js,ts,jsx,tsx,mdx}",
-  ],
+  darkMode: 'class',
+  content: ['./components/**/*.{ts,tsx}', './app/**/*.{ts,tsx}'],
   theme: {
     extend: {
       colors: {
-        ink: {
-          DEFAULT: "var(--ink)",
-          muted: "var(--ink-muted)",
-          subtle: "var(--ink-subtle)",
-        },
-        canvas: {
-          DEFAULT: "var(--canvas)",
-          subtle: "var(--canvas-subtle)",
-          muted: "var(--canvas-muted)",
-        },
-        hairline: {
-          DEFAULT: "var(--hairline)",
-          subtle: "var(--hairline-subtle)",
-          emphasis: "var(--hairline-emphasis)",
-        },
-        brand: {
-          DEFAULT: "var(--ink)",
-        },
-        // Neutral scale via CSS vars: every neutral utility flips automatically in dark mode
-        neutral: {
-          50: "var(--n-50)",
-          100: "var(--n-100)",
-          200: "var(--n-200)",
-          300: "var(--n-300)",
-          400: "var(--n-400)",
-          500: "var(--n-500)",
-          600: "var(--n-600)",
-          700: "var(--n-700)",
-          800: "var(--n-800)",
-          900: "var(--n-900)",
-        },
-        white: "var(--white)",
-      },
-      borderRadius: {
-        sm: "4px",
-        DEFAULT: "6px",
-        md: "8px",
-        lg: "12px",
-        xl: "16px",
+        // ink/paper/card mengikuti mode terang/gelap lewat CSS variable di globals.css
+        ink: 'rgb(var(--ink) / <alpha-value>)',
+        paper: 'rgb(var(--paper) / <alpha-value>)',
+        card: 'rgb(var(--card) / <alpha-value>)',
+        grape: '#6d28d9',
+        berry: '#db2777',
+        coral: '#e11d48',
+        tangerine: '#ea580c',
+        sunny: '#facc15',
+        sky2: '#0284c7',
+        teal2: '#0f766e',
       },
       fontFamily: {
-        sans: ["var(--font-sans)", "Inter", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "sans-serif"],
+        sans: ['ui-rounded', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+        display: ['Georgia', 'Times New Roman', 'serif'],
       },
       boxShadow: {
-        subtle: "0 1px 2px 0 rgba(0, 0, 0, 0.05)",
-        card: "0 1px 3px 0 rgba(0, 0, 0, 0.08), 0 1px 2px -1px rgba(0, 0, 0, 0.08)",
+        pop: '6px 6px 0 rgb(var(--ink))',
+        popSm: '3px 3px 0 rgb(var(--ink))',
       },
     },
   },
   plugins: [],
 };
-
 export default config;

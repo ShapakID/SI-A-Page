@@ -1,28 +1,20 @@
-import type { Metadata } from "next";
-import "./globals.css";
+import type { Metadata } from 'next';
+import './globals.css';
 
 export const metadata: Metadata = {
-  title: "Portal Kelas SI-A | Sistem Informasi",
-  description: "Portal jadwal perkuliahan, tugas kuliah, dan repositori materi kelas Sistem Informasi A.",
+  title: 'SI-A · Sistem Informasi A Untad',
+  description: 'Profil, jadwal semester 4, pengumuman, tugas, dan galeri kelas Sistem Informasi A Universitas Tadulako angkatan 2025.',
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+const THEME_INIT = `(function(){try{var t=localStorage.getItem('si-a-theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark');}}catch(e){}})();`;
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="id" suppressHydrationWarning>
       <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `try{if(localStorage.getItem('si_a_theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}`,
-          }}
-        />
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
       </head>
-      <body className="min-h-screen bg-canvas text-ink antialiased selection:bg-neutral-200">
-        {children}
-      </body>
+      <body className="min-h-screen bg-paper text-ink antialiased">{children}</body>
     </html>
   );
 }
