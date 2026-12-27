@@ -1,24 +1,22 @@
 {
   "name": "si-a-page",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "tsc --noEmit",
     "test": "node --test --experimental-strip-types tests/*.test.ts"
   },
   "dependencies": {
     "@libsql/client": "^0.14.0",
-    "clsx": "^2.1.1",
     "lucide-react": "^1.16.0",
     "next": "^15.1.0",
     "next-auth": "^4.24.11",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "tailwind-merge": "^2.6.0"
+    "react-dom": "^19.0.0"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

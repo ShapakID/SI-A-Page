@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Moon, Sun } from 'lucide-react';
 
+/** Mode gelap/terang. Pilihan disimpan di localStorage; awalnya ikut sistem. */
 export function ThemeToggle() {
   const [dark, setDark] = useState(false);
 
@@ -10,25 +11,26 @@ export function ThemeToggle() {
     setDark(document.documentElement.classList.contains('dark'));
   }, []);
 
-  const toggle = () => {
+  function toggle() {
     const next = !dark;
     setDark(next);
     document.documentElement.classList.toggle('dark', next);
     try {
-      localStorage.setItem('si_a_theme', next ? 'dark' : 'light');
+      localStorage.setItem('si-a-theme', next ? 'dark' : 'light');
     } catch {
-      // storage blocked, theme still applies for this page
+      // localStorage bisa ditolak browser; tema tetap berubah untuk sesi ini.
     }
-  };
+  }
 
   return (
     <button
+      type="button"
       onClick={toggle}
-      title={dark ? 'Mode terang' : 'Mode gelap'}
-      aria-label={dark ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'}
-      className="p-1.5 rounded-md border border-hairline text-ink-muted hover:text-ink hover:bg-canvas-subtle transition-colors"
+      aria-label={dark ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'}
+      aria-pressed={dark}
+      className="btn-pop grid h-11 w-11 shrink-0 place-items-center border-2 border-ink bg-card shadow-popSm"
     >
-      {dark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+      {dark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
     </button>
   );
 }

@@ -3,89 +3,75 @@
 @tailwind utilities;
 
 :root {
-  --canvas: #ffffff;
-  --canvas-subtle: #f8f9fa;
-  --canvas-muted: #f1f3f5;
-  --ink: #111111;
-  --ink-muted: #666666;
-  --ink-subtle: #888888;
-  --hairline: #e5e7eb;
-  --hairline-subtle: #f0f2f5;
-  --hairline-emphasis: #d1d5db;
-  --white: #ffffff;
-
-  --n-50: #fafafa;
-  --n-100: #f5f5f5;
-  --n-200: #e5e5e5;
-  --n-300: #d4d4d4;
-  --n-400: #a3a3a3;
-  --n-500: #737373;
-  --n-600: #525252;
-  --n-700: #404040;
-  --n-800: #262626;
-  --n-900: #171717;
-}
-
-.dark {
-  --canvas: #0b0b0c;
-  --canvas-subtle: #141416;
-  --canvas-muted: #1b1b1e;
-  --ink: #ededed;
-  --ink-muted: #9a9a9f;
-  --ink-subtle: #77777c;
-  --hairline: #26262a;
-  --hairline-subtle: #1e1e21;
-  --hairline-emphasis: #35353a;
-  --white: #0b0b0c;
-
-  --n-50: #1b1b1e;
-  --n-100: #212125;
-  --n-200: #2a2a2f;
-  --n-300: #3a3a40;
-  --n-400: #6b6b73;
-  --n-500: #8e8e96;
-  --n-600: #a9a9b0;
-  --n-700: #c4c4ca;
-  --n-800: #dedee2;
-  --n-900: #f2f2f4;
-}
-
-body {
-  color: var(--ink);
-  background: var(--canvas);
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11", "tnum";
-  -webkit-font-smoothing: antialiased;
-}
-
-/* Tabular figures for time display */
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
-}
-
-/* Accent tints need explicit dark counterparts (neutral scale is already var-driven) */
-.dark .bg-sky-50 { background-color: #0c2431; }
-.dark .border-sky-200 { border-color: #16394d; }
-.dark .text-sky-800 { color: #7dd3fc; }
-
-.dark .bg-amber-50 { background-color: #2a2110; }
-.dark .border-amber-200 { border-color: #43351a; }
-.dark .text-amber-800,
-.dark .text-amber-700 { color: #fcd34d; }
-
-.dark .bg-rose-50 { background-color: #2c1113; }
-.dark .border-rose-200 { border-color: #45191d; }
-.dark .text-rose-800 { color: #fda4af; }
-
-.dark .bg-red-50 { background-color: #2c1113; }
-.dark .text-red-600 { color: #f87171; }
-.dark .text-red-700 { color: #fca5a5; }
-
-.dark .text-emerald-600 { color: #34d399; }
-
-/* Native form controls follow the theme */
-input, select, textarea {
   color-scheme: light;
+  --ink: 29 27 46;
+  --paper: 255 248 236;
+  --card: 255 255 255;
+  --dot: #eadfc8;
 }
-.dark input, .dark select, .dark textarea {
+.dark {
   color-scheme: dark;
+  --ink: 244 241 255;
+  --paper: 23 20 38;
+  --card: 38 32 64;
+  --dot: #322b52;
+}
+html { scroll-behavior: smooth; }
+body {
+  background-color: rgb(var(--paper));
+  background-image: radial-gradient(var(--dot) 1.2px, transparent 1.2px);
+  background-size: 22px 22px;
+  transition: background-color .25s ease, color .25s ease;
+}
+::selection { background: #facc15; color: #1d1b2e; }
+:focus-visible { outline: 3px solid #0284c7; outline-offset: 3px; border-radius: 6px; }
+
+@keyframes floaty {
+  0%, 100% { transform: translateY(0) rotate(var(--tilt, 0deg)); }
+  50% { transform: translateY(-12px) rotate(var(--tilt, 0deg)); }
+}
+@keyframes wiggle {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(2deg); }
+}
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(18px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+
+.floaty { animation: floaty 5s ease-in-out infinite; }
+.wiggle { animation: wiggle 4s ease-in-out infinite; }
+.spin-slow { animation: spin-slow 18s linear infinite; }
+.pop-in { animation: pop-in .6s cubic-bezier(.2,.9,.3,1.2) both; }
+.marquee-track { animation: marquee 26s linear infinite; }
+
+/* Reveal saat scroll (komponen Reveal menambahkan .is-visible) */
+.reveal { opacity: 0; transform: translateY(26px); transition: opacity .55s ease, transform .55s cubic-bezier(.2,.9,.3,1.15); }
+.reveal.is-visible { opacity: 1; transform: translateY(0); }
+
+.card-pop { transition: transform .18s ease, box-shadow .18s ease; }
+.card-pop:hover { transform: translate(-2px, -3px) rotate(-.3deg); box-shadow: 8px 9px 0 rgb(var(--ink)); }
+.btn-pop { transition: transform .15s ease, box-shadow .15s ease; }
+.btn-pop:hover { transform: translate(-1px, -2px); box-shadow: 5px 6px 0 rgb(var(--ink)); }
+.btn-pop:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 rgb(var(--ink)); }
+
+.stripes {
+  background-image: repeating-linear-gradient(-45deg, #1d1b2e 0 8px, #facc15 8px 16px);
+}
+input, select, textarea { color-scheme: inherit; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+  .reveal { opacity: 1; transform: none; }
+  .marquee-track { animation: none; }
 }
