@@ -84,7 +84,6 @@ export default async function AdminPage({
       <header className="sticky top-0 z-40 border-b-2 border-ink bg-paper/95 backdrop-blur">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <Link href="/" className="inline-flex items-center gap-1.5 font-black"><ArrowLeft className="h-4 w-4" /> SI-A</Link>
-          <span className="border-2 border-ink bg-sunny px-2 py-1 text-[11px] font-black uppercase text-[#1d1b2e]">v2 preview</span>
           <ThemeToggle />
           <span className="hidden max-w-56 truncate text-sm font-semibold text-ink/70 sm:block">{session.user.email}</span>
           <Link href="/api/auth/signout" className="btn-pop inline-flex min-h-11 items-center gap-1.5 border-2 border-ink bg-card px-3 py-2 text-sm font-black shadow-popSm">

@@ -214,6 +214,16 @@ export async function getAdminData(db: Client): Promise<ClassData> {
   return { activeSemester, courses, schedules, overrides, announcements, tasks, gallery };
 }
 
+export async function getPublicTasks(db: Client): Promise<Task[]> {
+  await initDb(db);
+  return rows<Task>(db, 'SELECT * FROM tasks ORDER BY deadline ASC, id DESC');
+}
+
+export async function getPublicAnnouncements(db: Client): Promise<Announcement[]> {
+  await initDb(db);
+  return rows<Announcement>(db, 'SELECT * FROM announcements ORDER BY pinned DESC, id DESC');
+}
+
 /**
  * Bytes foto galeri untuk route gambar. Foto private hanya dikembalikan bila
  * pemanggil sudah terverifikasi admin; selain itu null (route menjawab 404,

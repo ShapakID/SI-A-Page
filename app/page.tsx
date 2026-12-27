@@ -1,49 +1,18 @@
 import Link from 'next/link';
 import {
-  Archive, Bell, CalendarDays, Camera, ClipboardList, ExternalLink,
-  GraduationCap, MapPin, Megaphone, Sparkles,
+  CalendarDays, Camera, GraduationCap, MapPin, Sparkles,
 } from 'lucide-react';
 import { getClassData, getDbClient } from '@/lib/db';
 import { mergeSchedulesWithOverrides } from '@/lib/schedule-merger';
 import {
-  DAY_NAMES, categoryLabel, formatDeadline, formatIndonesianDate,
-  getAcademicYear, getWitaToday, splitAnnouncements, splitTasks, statusLabel,
+  DAY_NAMES, formatIndonesianDate, getAcademicYear, getWitaToday, splitTasks, statusLabel,
 } from '@/lib/ui-helpers';
+import {
+  ACCENTS, Empty, PublicFooter, PublicHeader, SOFT, SectionHead,
+} from '@/components/PublicChrome';
 import { Reveal } from '@/components/Reveal';
-import { ThemeToggle } from '@/components/ThemeToggle';
 
 export const dynamic = 'force-dynamic';
-
-const ACCENTS = [
-  'bg-grape text-white', 'bg-coral text-white', 'bg-sunny text-[#1d1b2e]',
-  'bg-sky2 text-white', 'bg-tangerine text-white', 'bg-teal2 text-white', 'bg-berry text-white',
-];
-const SOFT = [
-  'bg-violet-100 dark:bg-violet-950', 'bg-rose-100 dark:bg-rose-950',
-  'bg-yellow-100 dark:bg-yellow-950', 'bg-sky-100 dark:bg-sky-950',
-  'bg-orange-100 dark:bg-orange-950', 'bg-teal-100 dark:bg-teal-950',
-  'bg-pink-100 dark:bg-pink-950',
-];
-
-function SectionHead({ id, kicker, title, color }: { id: string; kicker: string; title: string; color: string }) {
-  return (
-    <div id={id} className="scroll-mt-28">
-      <p className={`inline-block border-2 border-ink px-3 py-1 text-xs font-black uppercase tracking-widest shadow-popSm ${color}`}>
-        {kicker}
-      </p>
-      <h2 className="mt-4 font-display text-3xl font-black leading-tight sm:text-4xl">{title}</h2>
-    </div>
-  );
-}
-
-function Empty({ title, body }: { title: string; body: string }) {
-  return (
-    <div className="border-2 border-dashed border-ink/40 bg-card/70 px-5 py-8 text-center">
-      <p className="font-bold">{title}</p>
-      <p className="mx-auto mt-1 max-w-md text-sm text-ink/70">{body}</p>
-    </div>
-  );
-}
 
 export default async function HomePage() {
   const angkatan = Number(process.env.NEXT_PUBLIC_ANGKATAN || 2025);
@@ -59,12 +28,7 @@ export default async function HomePage() {
     data.schedules.filter((s) => s.day_of_week === dayOfWeek),
     todayOverrides,
   );
-  const { active: activeTasks, archive: archivedTasks } = splitTasks(data.tasks, dateTimeStr);
-  const { main: mainAnnouncements, archive: archivedAnnouncements } = splitAnnouncements(data.announcements);
-  const nav = [
-    ['Profil', '#profil'], ['Jadwal', '#jadwal'], ['Pengumuman', '#pengumuman'],
-    ['Tugas', '#tugas'], ['Galeri', '#galeri'],
-  ] as const;
+  const { active: activeTasks } = splitTasks(data.tasks, dateTimeStr);
 
   return (
     <div className="overflow-x-clip">
@@ -72,32 +36,7 @@ export default async function HomePage() {
         Langsung ke jadwal
       </a>
 
-      <header className="sticky top-0 z-40 border-b-2 border-ink bg-paper/95 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <Link href="/" className="flex items-center gap-2.5" aria-label="SI-A beranda">
-            <span className="grid h-10 w-10 rotate-[-4deg] place-items-center border-2 border-ink bg-grape font-display text-lg font-black text-white shadow-popSm">A</span>
-            <span className="leading-none">
-              <span className="block text-lg font-black tracking-tight">SI-A</span>
-              <span className="block text-[11px] font-bold uppercase tracking-widest text-ink/60">Untad · {angkatan}</span>
-            </span>
-          </Link>
-          <nav aria-label="Navigasi utama" className="hidden items-center gap-1 lg:flex">
-            {nav.map(([label, href]) => (
-              <a key={href} href={href} className="px-2.5 py-2 text-sm font-bold hover:bg-sunny">{label}</a>
-            ))}
-          </nav>
-          <div className="flex items-center gap-2">
-            <span className="hidden border-2 border-ink bg-sunny px-2 py-1 text-[11px] font-black uppercase tracking-wide text-[#1d1b2e] sm:inline-block">v2 preview</span>
-            <ThemeToggle />
-            <Link href="/admin" className="btn-pop inline-flex min-h-11 items-center border-2 border-ink bg-ink px-3.5 py-2 text-sm font-bold text-paper shadow-popSm">Admin</Link>
-          </div>
-        </div>
-        <nav aria-label="Navigasi bagian" className="flex gap-1 overflow-x-auto px-4 pb-2 lg:hidden">
-          {nav.map(([label, href]) => (
-            <a key={href} href={href} className="shrink-0 border border-ink/30 bg-card px-2.5 py-1.5 text-xs font-bold">{label}</a>
-          ))}
-        </nav>
-      </header>
+      <PublicHeader angkatan={angkatan} current="home" />
 
       <main className="mx-auto max-w-6xl px-4 sm:px-6">
         {/* Profil / hero */}
@@ -165,9 +104,17 @@ export default async function HomePage() {
               )}
               <dl className="mt-5 grid grid-cols-3 divide-x-2 divide-ink border-t-2 border-ink pt-4 text-center">
                 <div><dt className="text-[11px] font-black uppercase tracking-wide text-ink/60">Mata kuliah</dt><dd className="font-display text-2xl font-black">{data.courses.length}</dd></div>
-                <div><dt className="text-[11px] font-black uppercase tracking-wide text-ink/60">Tugas aktif</dt><dd className="font-display text-2xl font-black">{activeTasks.length}</dd></div>
+                <div><dt className="text-[11px] font-black uppercase tracking-wide text-ink/60">Tugas aktif</dt><dd className="font-display text-2xl font-black"><Link href="/tugas" className="underline decoration-2 underline-offset-4">{activeTasks.length}</Link></dd></div>
                 <div><dt className="text-[11px] font-black uppercase tracking-wide text-ink/60">Total SKS</dt><dd className="font-display text-2xl font-black">{data.courses.reduce((sum, c) => sum + c.credits, 0)}</dd></div>
               </dl>
+              <div className="mt-4 flex flex-wrap gap-2 text-sm font-black">
+                <Link href="/pengumuman" className="btn-pop inline-flex min-h-11 items-center border-2 border-ink bg-pink-200 px-3 py-2 text-[#1d1b2e] shadow-popSm dark:bg-pink-950 dark:text-paper">
+                  Pengumuman ({data.announcements.length})
+                </Link>
+                <Link href="/tugas" className="btn-pop inline-flex min-h-11 items-center border-2 border-ink bg-orange-200 px-3 py-2 text-[#1d1b2e] shadow-popSm dark:bg-orange-950 dark:text-paper">
+                  Lihat tugas
+                </Link>
+              </div>
             </aside>
           </div>
         </section>
@@ -206,7 +153,7 @@ export default async function HomePage() {
               <div className="mt-7">
                 <Empty
                   title={`Belum ada mata kuliah semester ${semester}`}
-                  body="Pengurus kelas belum mengisi mata kuliah untuk semester aktif ini. Pengumuman, tugas, dan galeri tetap bisa dilihat di bawah."
+                  body="Pengurus kelas belum mengisi mata kuliah untuk semester aktif ini. Pengumuman dan tugas ada di halaman masing-masing, galeri tetap bisa dilihat di bawah."
                 />
               </div>
             </Reveal>
@@ -345,128 +292,6 @@ export default async function HomePage() {
           ) : null}
         </section>
 
-        {/* Pengumuman */}
-        <section className="py-8">
-          <Reveal><SectionHead id="pengumuman" kicker="Pengumuman" title="Info terbaru buat kelas" color="bg-pink-200 dark:bg-pink-950" /></Reveal>
-          {data.announcements.length === 0 ? (
-            <Reveal delay={80}><div className="mt-7"><Empty title="Belum ada pengumuman" body="Pengumuman dari pengurus kelas akan muncul di sini dan tetap tersimpan sebagai arsip, tidak ketimbun chat." /></div></Reveal>
-          ) : (
-            <>
-              <div className="mt-7 grid gap-4 md:grid-cols-2">
-                {mainAnnouncements.map((item, i) => (
-                  <Reveal key={item.id} delay={(i % 2) * 70}>
-                    <article className={`card-pop h-full border-2 border-ink p-5 shadow-popSm ${SOFT[i % SOFT.length]}`}>
-                      <p className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-ink/60">
-                        <Megaphone className="h-4 w-4" />
-                        {item.pinned ? 'Disematkan · ' : ''}{item.created_at ? formatIndonesianDate(item.created_at) : ''}
-                      </p>
-                      <h3 className="mt-2 font-display text-xl font-black leading-snug">{item.title}</h3>
-                      <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-ink/85">{item.body}</p>
-                      {item.link_url ? (
-                        <a href={item.link_url} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1 font-bold underline decoration-2 underline-offset-4">
-                          Buka tautan <ExternalLink className="h-4 w-4" />
-                        </a>
-                      ) : null}
-                    </article>
-                  </Reveal>
-                ))}
-              </div>
-              {archivedAnnouncements.length > 0 ? (
-                <details className="mt-6 border-2 border-ink bg-card shadow-popSm">
-                  <summary className="flex min-h-11 cursor-pointer items-center gap-2 px-5 py-3 font-black">
-                    <Archive className="h-4 w-4" /> Arsip pengumuman ({archivedAnnouncements.length})
-                  </summary>
-                  <ul className="divide-y divide-ink/15 border-t-2 border-ink">
-                    {archivedAnnouncements.map((item) => (
-                      <li key={item.id} className="px-5 py-4">
-                        <p className="text-xs font-black uppercase tracking-widest text-ink/60">
-                          {item.created_at ? formatIndonesianDate(item.created_at) : ''}
-                        </p>
-                        <p className="mt-1 font-black leading-snug">{item.title}</p>
-                        <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-ink/80">{item.body}</p>
-                        {item.link_url ? (
-                          <a href={item.link_url} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-sm font-bold underline decoration-2 underline-offset-4">
-                            Buka tautan <ExternalLink className="h-4 w-4" />
-                          </a>
-                        ) : null}
-                      </li>
-                    ))}
-                  </ul>
-                </details>
-              ) : null}
-            </>
-          )}
-        </section>
-
-        {/* Tugas */}
-        <section className="py-14">
-          <Reveal><SectionHead id="tugas" kicker="Tugas & deadline" title="Yang perlu dikumpulkan" color="bg-orange-200 dark:bg-orange-950" /></Reveal>
-          {data.tasks.length === 0 ? (
-            <Reveal delay={80}><div className="mt-7"><Empty title="Belum ada tugas tercatat" body="Tugas yang ditambahkan admin akan tampil di sini, urut deadline terdekat. Lupa tugas? Cek halaman ini." /></div></Reveal>
-          ) : (
-            <>
-              {activeTasks.length === 0 ? (
-                <div className="mt-7"><Empty title="Tidak ada tugas aktif" body="Semua tugas yang tercatat sudah lewat deadline atau ditutup. Riwayatnya ada di arsip di bawah." /></div>
-              ) : (
-                <ul className="mt-7 space-y-3">
-                  {activeTasks.map((task, i) => (
-                    <Reveal key={task.id} delay={Math.min(i, 4) * 50}>
-                      <li className="card-pop flex flex-wrap items-center gap-x-4 gap-y-2 border-2 border-ink bg-card px-5 py-4 shadow-popSm">
-                        <span className={`grid h-11 w-11 shrink-0 place-items-center border-2 border-ink ${ACCENTS[i % ACCENTS.length]}`}>
-                          <ClipboardList className="h-5 w-5" />
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block font-black leading-snug">{task.title}</span>
-                          <span className="block text-sm text-ink/70">{task.subject} · {categoryLabel(task.category)}</span>
-                          {task.description ? <span className="mt-1 block text-sm text-ink/80">{task.description}</span> : null}
-                        </span>
-                        <span className="text-right">
-                          <span className="block text-sm font-black text-coral dark:text-rose-300">{formatDeadline(task.deadline)}</span>
-                          <span className="text-xs font-bold uppercase tracking-wide text-ink/55">Aktif</span>
-                        </span>
-                        {task.submission_url ? (
-                          <a href={task.submission_url} target="_blank" rel="noreferrer" className="btn-pop inline-flex min-h-11 items-center border-2 border-ink bg-sunny px-3 py-2 text-sm font-black text-[#1d1b2e] shadow-popSm">
-                            Kumpulkan
-                          </a>
-                        ) : null}
-                      </li>
-                    </Reveal>
-                  ))}
-                </ul>
-              )}
-              {archivedTasks.length > 0 ? (
-                <details className="mt-6 border-2 border-ink bg-card shadow-popSm">
-                  <summary className="flex min-h-11 cursor-pointer items-center gap-2 px-5 py-3 font-black">
-                    <Archive className="h-4 w-4" /> Arsip tugas ({archivedTasks.length})
-                  </summary>
-                  <ul className="divide-y divide-ink/15 border-t-2 border-ink">
-                    {archivedTasks.map((task) => (
-                      <li key={task.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-4">
-                        <span className="min-w-0 flex-1">
-                          <span className="block font-black leading-snug">{task.title}</span>
-                          <span className="block text-sm text-ink/70">{task.subject} · {categoryLabel(task.category)}</span>
-                          {task.description ? <span className="mt-1 block text-sm text-ink/80">{task.description}</span> : null}
-                        </span>
-                        <span className="text-right">
-                          <span className="block text-sm font-black">{formatDeadline(task.deadline)}</span>
-                          <span className="text-xs font-bold uppercase tracking-wide text-ink/55">
-                            {task.status === 'closed' ? 'Ditutup' : 'Lewat deadline'}
-                          </span>
-                        </span>
-                        {task.submission_url ? (
-                          <a href={task.submission_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm font-bold underline decoration-2 underline-offset-4">
-                            Link kumpul <ExternalLink className="h-4 w-4" />
-                          </a>
-                        ) : null}
-                      </li>
-                    ))}
-                  </ul>
-                </details>
-              ) : null}
-            </>
-          )}
-        </section>
-
         {/* Galeri */}
         <section className="py-8 pb-16">
           <Reveal><SectionHead id="galeri" kicker="Galeri" title="Momen kegiatan kelas" color="bg-yellow-200 dark:bg-yellow-950" /></Reveal>
@@ -499,15 +324,7 @@ export default async function HomePage() {
         </section>
       </main>
 
-      <footer className="border-t-2 border-ink bg-[#17142b] text-white">
-        <div className="stripes h-3" aria-hidden />
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-7 sm:px-6">
-          <p className="flex items-center gap-2 font-black"><GraduationCap className="h-5 w-5 text-sunny" /> SI-A · Sistem Informasi A Untad · Angkatan {angkatan}</p>
-          <p className="flex items-center gap-2 text-sm text-white/75">
-            <Bell className="h-4 w-4" /> v2 preview — belum dipublikasikan
-          </p>
-        </div>
-      </footer>
+      <PublicFooter angkatan={angkatan} />
     </div>
   );
 }

@@ -20,4 +20,5 @@ Identitas: papan pengumuman kelas yang colorful dan hidup, bukan template SaaS.
 - **Aksesibilitas**: kontras teks utama tinggi di kedua mode, target sentuh
   minimal 44px pada kontrol utama, label form terlihat, fokus keyboard jelas,
   navigasi anchor dengan `scroll-mt`, tombol tema berlabel aria.
-- Penanda versi terlihat: badge **v2 preview** di header, login, admin, dan footer.
+- Header publik: tombol **Login** sebelum login, **Halo Admin!** setelah admin
+  login. Tugas dan pengumuman halaman terpisah (`/tugas`, `/pengumuman`).

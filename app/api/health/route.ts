@@ -20,5 +20,5 @@ export async function GET() {
     console.error('[health] db check failed:', error);
     db = 'error';
   }
-  return NextResponse.json({ ok: missing.length === 0 && db === 'ok', version: 'v2 preview', missing, db });
+  return NextResponse.json({ ok: missing.length === 0 && db === 'ok', version: 'v2', missing, db });
 }

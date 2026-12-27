@@ -28,9 +28,9 @@ kebutuhan hasil wawancara, bukan asumsi baru.
    terpisah. Perubahan per tanggal (online, pindah ruang, ganti jam, batal,
    catatan) tampil sebagai perubahan terdekat. Hari/jam/ruang/dosen yang belum
    ada tampil "menyusul", tidak dikarang.
-3. Publik membaca pengumuman (judul, isi, tanggal, link, pin/penting);
+3. Publik membaca pengumuman di halaman terpisah `/pengumuman` (judul, isi, tanggal, link, pin/penting);
    pengumuman lama masuk arsip yang tetap bisa dilihat semua orang.
-4. Publik melihat tugas (mata kuliah, deadline tanggal+jam WITA urut terdekat,
+4. Publik melihat tugas di halaman terpisah `/tugas` (mata kuliah, deadline tanggal+jam WITA urut terdekat,
    keterangan, link pengumpulan bila ada); tugas lewat deadline masuk arsip publik.
 5. Publik melihat galeri foto public (caption + tanggal). Admin upload foto
    langsung dan mengatur tiap foto public/private.
@@ -60,8 +60,10 @@ Instagram menyusul.
 
 As-is: info dibagikan di WhatsApp, tercampur, info lama sulit ditemukan lagi.
 To-be: publik membuka halaman, sistem membaca data semester aktif pilihan
-admin dan konten kelas
-dari Turso, lalu menampilkan section profil/jadwal/pengumuman/tugas/galeri.
+admin dan konten kelas dari Turso. Halaman utama menampilkan profil, jadwal,
+dan galeri; pengumuman di `/pengumuman` dan tugas di `/tugas`. Header publik
+menampilkan Login bila belum login, atau "Halo Admin!" untuk admin whitelist
+yang sudah login (tanpa nama/email).
 Admin login Google, whitelist diperiksa, form dikirim ke server action, session
 diverifikasi ulang di server, input divalidasi, data disimpan, halaman publik
 diperbarui. Foto galeri disajikan route `/api/gallery/[id]`; foto private hanya

@@ -36,6 +36,8 @@ async function run(
     target = `/admin?error=${encodeURIComponent(message)}#${section}`;
   }
   revalidatePath('/');
+  revalidatePath('/tugas');
+  revalidatePath('/pengumuman');
   revalidatePath('/admin');
   redirect(target);
 }

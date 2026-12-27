@@ -1,8 +1,9 @@
 # SI-A — Website Kelas Sistem Informasi A
 
 Website kelas **Sistem Informasi A, Fakultas Teknik, Universitas Tadulako, angkatan 2025**.
-Versi rombak total (**v2 preview**): pusat info harian dan profil kelas dalam satu
-halaman colorful beranimasi, dengan mode gelap.
+Versi rombak total: pusat info harian dan profil kelas, colorful beranimasi,
+dengan mode gelap. Halaman utama berisi profil, jadwal, dan galeri; pengumuman
+ada di `/pengumuman` dan tugas di `/tugas`.
 
 Stack: Next.js 15 (App Router), Tailwind CSS, Turso/LibSQL, NextAuth Google OAuth.
 
@@ -13,9 +14,11 @@ Stack: Next.js 15 (App Router), Tailwind CSS, Turso/LibSQL, NextAuth Google OAut
   semester aktif (semester yang ditampilkan dipilih admin, bukan ditebak dari
   tanggal; awalnya semester 4 dengan 7 mata kuliah, 24 SKS) begitu admin mengisi
   hari/jam/ruang/dosen (praktikum punya slot terpisah; perubahan online/pindah
-  ruang/ganti jam/batal tampil sebagai perubahan terdekat), pengumuman (pin +
-  terbaru, sisanya arsip publik), tugas urut deadline terdekat (yang lewat
-  deadline masuk arsip publik), dan galeri foto public. Jadwal semester lain
+  ruang/ganti jam/batal tampil sebagai perubahan terdekat), dan galeri foto
+  public. Pengumuman (pin + terbaru, sisanya arsip publik) ada di halaman
+  terpisah `/pengumuman`; tugas urut deadline terdekat (yang lewat deadline
+  masuk arsip publik) ada di `/tugas`. Header publik menampilkan tombol Login
+  bila belum login, atau "Halo Admin!" bila admin whitelist sudah login. Jadwal semester lain
   tidak tampil sebagai jadwal aktif.
 - **Admin** (`/admin`): login Google, hanya email di `ADMIN_EMAILS` yang boleh masuk.
   Admin memilih semester aktif yang ditampilkan ke publik (1–14, tersimpan di

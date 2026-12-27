@@ -34,7 +34,6 @@ export function LoginForm() {
           <p className="mt-2 leading-relaxed text-ink/75">
             Khusus pengurus kelas SI-A yang emailnya terdaftar. Data yang diubah akan tampil di halaman publik.
           </p>
-          <span className="mt-4 inline-block border-2 border-ink bg-sunny px-2 py-1 text-[11px] font-black uppercase text-[#1d1b2e]">v2 preview</span>
           {message ? (
             <p role="alert" className="mt-5 border-2 border-ink bg-rose-100 px-4 py-3 font-bold text-[#1d1b2e]">{message}</p>
           ) : null}
