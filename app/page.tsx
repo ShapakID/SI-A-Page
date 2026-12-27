@@ -220,7 +220,7 @@ export default async function HomePage() {
                   <article className="card-pop flex h-full flex-col border-2 border-ink bg-card shadow-popSm">
                     <div className={`flex items-center justify-between gap-2 border-b-2 border-ink px-4 py-2.5 ${ACCENTS[i % ACCENTS.length]}`}>
                       <span className="text-xs font-black tracking-widest">{course.code}</span>
-                      <span className="bg-card px-2 py-0.5 text-xs font-black">{course.credits} SKS</span>
+                      <span className="border border-[#1d1b2e] bg-white px-2 py-0.5 text-xs font-black text-[#1d1b2e]">{course.credits} SKS</span>
                     </div>
                     <div className="flex flex-1 flex-col px-4 py-4">
                       <h3 className="font-display text-xl font-black leading-snug">{course.name}</h3>
@@ -293,7 +293,7 @@ export default async function HomePage() {
                       <article className={`card-pop h-full border-2 border-ink bg-card shadow-popSm ${isToday ? 'outline outline-4 outline-sunny' : ''}`}>
                         <h3 className={`flex items-center justify-between border-b-2 border-ink px-4 py-2.5 font-black ${ACCENTS[index % ACCENTS.length]}`}>
                           {day}
-                          {isToday ? <span className="bg-card px-2 py-0.5 text-[11px] font-black uppercase">Hari ini</span> : null}
+                          {isToday ? <span className="border border-[#1d1b2e] bg-white px-2 py-0.5 text-[11px] font-black uppercase text-[#1d1b2e]">Hari ini</span> : null}
                         </h3>
                         {items.length === 0 ? (
                           <p className="px-4 py-4 text-sm text-ink/65">Belum ada jadwal.</p>
