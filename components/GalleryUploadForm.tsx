@@ -85,13 +85,13 @@ export function GalleryUploadForm() {
       <div className="flex items-end">
         <button
           disabled={busy}
-          className="btn-pop min-h-11 border-2 border-ink bg-sunny px-4 py-2.5 font-black text-[#1d1b2e] shadow-popSm disabled:opacity-60"
+          className="btn-pop min-h-11 border-2 border-ink bg-cyan-300 px-4 py-2.5 font-black text-[#04263b] shadow-popSm disabled:opacity-60"
         >
           {busy ? 'Mengompres & upload…' : 'Upload foto'}
         </button>
       </div>
       {error ? (
-        <p role="alert" className="border-2 border-ink bg-rose-100 px-3 py-2 font-bold text-[#1d1b2e] sm:col-span-2">
+        <p role="alert" className="border-2 border-ink bg-rose-100 px-3 py-2 font-bold text-[#04263b] sm:col-span-2">
           {error}
         </p>
       ) : null}

@@ -20,8 +20,8 @@ kebutuhan hasil wawancara, bukan asumsi baru.
 
 **Fungsional wajib v1**
 
-1. Publik melihat profil kelas: nama kelas, angkatan, program studi, foto/logo
-   (logo belum dibuat, tampil placeholder SI-A).
+1. Publik melihat profil kelas: nama kelas, angkatan, program studi, dan logo
+   kelas SI-A25 (perisai navy-teal-cyan, motif sirkuit).
 2. Publik melihat mata kuliah semester aktif pilihan admin (awal: 7 mata kuliah
    semester 4, 24 SKS, 4 berpraktikum) dan slot
    jadwalnya begitu admin mengisi hari/jam/ruang/dosen. Praktikum punya slot
@@ -44,7 +44,9 @@ Instagram menyusul.
 
 **Nonfungsional**
 
-- *Functionality*: tema colorful beranimasi, mode gelap, Bahasa Indonesia.
+- *Functionality*: tema colorful beranimasi selaras logo kelas SI-A25
+  (palet navy/teal/cyan/biru es, motif sirkuit halus), mode terang dan gelap,
+  Bahasa Indonesia. Merah hanya untuk hapus/error/deadline.
 - *Usability*: responsif di HP, label form terlihat, fokus keyboard, target
   sentuh minimal 44px pada kontrol utama.
 - *Reliability*: data lama tidak dihapus; inisialisasi schema idempoten;
@@ -54,7 +56,9 @@ Instagram menyusul.
   (sisi terpanjang maksimal 1600px) dan dibatasi 2 MB setelah kompresi.
 - *Supportability*: nama env Vercel lama dipertahankan; semester aktif setting
   admin di `site_meta` (default migrasi 4), bukan konstanta.
-- *Batasan*: hari/jam/ruang/dosen semester aktif dan logo kelas belum tersedia.
+- *Batasan*: hari/jam/ruang/dosen semester aktif belum tersedia. Logo kelas
+  SI-A25 disimpan sebagai data URI teks di `lib/logo.ts`, disajikan route `/api/logo` (snapshot push GitHub
+  hanya UTF-8, binary tidak ikut).
 
 ## 3. Alur & pemodelan
 

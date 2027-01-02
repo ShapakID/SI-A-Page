@@ -22,7 +22,7 @@ export default async function PengumumanPage() {
       <PublicHeader angkatan={angkatan} current="pengumuman" />
       <main className="mx-auto max-w-6xl px-4 pb-16 pt-10 sm:px-6 sm:pt-14">
         <Reveal>
-          <SectionHead kicker="Pengumuman" title="Info terbaru buat kelas" color="bg-pink-200 dark:bg-pink-950" />
+          <SectionHead kicker="Pengumuman" title="Info terbaru buat kelas" color="bg-teal-200 dark:bg-teal-950" />
         </Reveal>
         <Reveal delay={60}>
           <p className="mt-4 max-w-2xl leading-relaxed text-ink/80">

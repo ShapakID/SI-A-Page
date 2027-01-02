@@ -8,6 +8,7 @@ import {
   removeRow, setCourseLecturer, toggleGalleryVisibility, updateActiveSemester,
 } from '@/app/actions/admin-actions';
 import { GalleryUploadForm } from '@/components/GalleryUploadForm';
+import { LOGO_SI_A25 } from '@/lib/logo';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { isEmailWhitelisted } from '@/lib/auth-guard';
 import { MAX_SEMESTER, MIN_SEMESTER, getAdminData, getDbClient } from '@/lib/db';
@@ -22,9 +23,9 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   return <label className={labelCls}>{label}{children}</label>;
 }
 
-function Submit({ children, color = 'bg-sunny' }: { children: string; color?: string }) {
+function Submit({ children, color = 'bg-cyan-300' }: { children: string; color?: string }) {
   return (
-    <button className={`btn-pop min-h-11 border-2 border-ink px-4 py-2.5 font-black text-[#1d1b2e] shadow-popSm ${color}`}>
+    <button className={`btn-pop min-h-11 border-2 border-ink px-4 py-2.5 font-black text-[#04263b] shadow-popSm ${color}`}>
       {children}
     </button>
   );
@@ -37,7 +38,7 @@ function DeleteForm({ entity, id, section, label }: { entity: string; id: number
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="section" value={section} />
       <button aria-label={`Hapus ${label}`} title={`Hapus ${label}`}
-        className="grid h-11 w-11 shrink-0 place-items-center border-2 border-ink bg-card text-coral hover:bg-rose-100 dark:text-rose-300 dark:hover:bg-rose-950">
+        className="grid h-11 w-11 shrink-0 place-items-center border-2 border-ink bg-card text-rose-600 hover:bg-rose-100 dark:text-rose-300 dark:hover:bg-rose-950">
         <Trash2 className="h-4 w-4" />
       </button>
     </form>
@@ -83,7 +84,12 @@ export default async function AdminPage({
     <div className="min-h-screen">
       <header className="sticky top-0 z-40 border-b-2 border-ink bg-paper/95 backdrop-blur">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <Link href="/" className="inline-flex items-center gap-1.5 font-black"><ArrowLeft className="h-4 w-4" /> SI-A</Link>
+          <Link href="/" className="inline-flex items-center gap-2 font-black">
+            <ArrowLeft className="h-4 w-4" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={LOGO_SI_A25} alt="Logo kelas SI-A25" width={36} height={38} className="h-9 w-auto" />
+            SI-A
+          </Link>
           <ThemeToggle />
           <span className="hidden max-w-56 truncate text-sm font-semibold text-ink/70 sm:block">{session.user.email}</span>
           <Link href="/api/auth/signout" className="btn-pop inline-flex min-h-11 items-center gap-1.5 border-2 border-ink bg-card px-3 py-2 text-sm font-black shadow-popSm">
@@ -106,12 +112,12 @@ export default async function AdminPage({
           </p>
         </div>
 
-        {params.ok ? <p role="status" className="border-2 border-ink bg-teal-100 px-4 py-3 font-bold text-[#1d1b2e] shadow-popSm">{params.ok}</p> : null}
-        {params.error ? <p role="alert" className="border-2 border-ink bg-rose-100 px-4 py-3 font-bold text-[#1d1b2e] shadow-popSm">{params.error}</p> : null}
+        {params.ok ? <p role="status" className="border-2 border-ink bg-teal-100 px-4 py-3 font-bold text-[#04263b] shadow-popSm">{params.ok}</p> : null}
+        {params.error ? <p role="alert" className="border-2 border-ink bg-rose-100 px-4 py-3 font-bold text-[#04263b] shadow-popSm">{params.error}</p> : null}
 
-        <Section id="semester-aktif" title="Semester aktif" color="bg-violet-200 dark:bg-violet-950">
+        <Section id="semester-aktif" title="Semester aktif" color="bg-cyan-200 dark:bg-cyan-950">
           <div className="flex flex-wrap items-start gap-4">
-            <p className="grid h-20 w-20 shrink-0 rotate-[-3deg] place-items-center border-2 border-ink bg-grape text-center font-display text-white shadow-popSm">
+            <p className="grid h-20 w-20 shrink-0 rotate-[-3deg] place-items-center border-2 border-ink bg-gradient-to-br from-[#041e42] to-[#0b6e8c] text-center font-display text-white shadow-popSm">
               <span>
                 <span className="block text-[10px] font-black uppercase tracking-widest">Semester</span>
                 <span className="block text-3xl font-black leading-none">{semester}</span>
@@ -133,13 +139,13 @@ export default async function AdminPage({
                     ))}
                   </select>
                 </Field>
-                <Submit color="bg-violet-200">Simpan semester aktif</Submit>
+                <Submit color="bg-cyan-200">Simpan semester aktif</Submit>
               </form>
             </div>
           </div>
         </Section>
 
-        <Section id="jadwal" title={`Mata kuliah & jadwal semester ${semester}`} color="bg-yellow-200 dark:bg-yellow-950">
+        <Section id="jadwal" title={`Mata kuliah & jadwal semester ${semester}`} color="bg-sky-200 dark:bg-sky-950">
           <div>
             <h3 className="font-black">Mata kuliah semester {semester}</h3>
             <p className="mt-1 text-sm text-ink/70">
@@ -171,7 +177,7 @@ export default async function AdminPage({
                 </select>
               </Field>
               <Field label="Nama dosen"><input name="lecturer" maxLength={160} className={inputCls} placeholder="Kosongkan untuk mengosongkan" /></Field>
-              <Submit color="bg-violet-200">Simpan dosen</Submit>
+              <Submit color="bg-cyan-200">Simpan dosen</Submit>
             </form>
             <details open={activeCourses.length === 0} className="mt-4 border border-ink/25 px-4 py-3">
               <summary className="cursor-pointer font-bold">Tambah mata kuliah semester {semester}</summary>
@@ -182,7 +188,7 @@ export default async function AdminPage({
                 <Field label="Semester"><input name="semester" type="number" min={1} max={14} defaultValue={semester} required className={inputCls} /></Field>
                 <Field label="Dosen (opsional)"><input name="lecturer" maxLength={160} className={inputCls} /></Field>
                 <label className="flex min-h-11 items-center gap-2 self-end font-bold">
-                  <input name="has_practicum" type="checkbox" className="h-5 w-5 accent-[#6d28d9]" /> Ada praktikum
+                  <input name="has_practicum" type="checkbox" className="h-5 w-5 accent-[#0891b2]" /> Ada praktikum
                 </label>
                 <div><Submit>Tambah mata kuliah</Submit></div>
               </form>
@@ -259,7 +265,7 @@ export default async function AdminPage({
               <Field label="Jam selesai (kosongkan = tetap)"><input name="end_time" type="time" className={inputCls} /></Field>
               <Field label="Ruang / tautan kelas"><input name="room" maxLength={80} className={inputCls} placeholder="Kosongkan bila tetap" /></Field>
               <Field label="Catatan"><input name="note" maxLength={500} className={inputCls} /></Field>
-              <div className="flex items-end"><Submit color="bg-violet-200">Simpan perubahan</Submit></div>
+              <div className="flex items-end"><Submit color="bg-cyan-200">Simpan perubahan</Submit></div>
             </form>
             <div className="mt-4">
               <RowList empty="Belum ada perubahan jadwal.">
@@ -296,17 +302,17 @@ export default async function AdminPage({
           ) : null}
         </Section>
 
-        <Section id="pengumuman" title="Pengumuman" color="bg-pink-200 dark:bg-pink-950">
+        <Section id="pengumuman" title="Pengumuman" color="bg-teal-200 dark:bg-teal-950">
           <form action={addAnnouncement} className="grid gap-3">
             <Field label="Judul"><input name="title" required maxLength={180} className={inputCls} /></Field>
             <Field label="Isi pengumuman"><textarea name="body" required maxLength={3000} rows={4} className={inputCls} /></Field>
             <div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
               <Field label="Tautan (opsional)"><input name="link_url" type="url" placeholder="https://…" className={inputCls} /></Field>
               <label className="flex min-h-11 items-center gap-2 font-bold">
-                <input name="pinned" type="checkbox" className="h-5 w-5 accent-[#6d28d9]" /> Sematkan di atas
+                <input name="pinned" type="checkbox" className="h-5 w-5 accent-[#0891b2]" /> Sematkan di atas
               </label>
             </div>
-            <div><Submit color="bg-pink-200 dark:bg-pink-950">Tambah pengumuman</Submit></div>
+            <div><Submit color="bg-teal-200">Tambah pengumuman</Submit></div>
           </form>
           <RowList empty="Belum ada pengumuman.">
             {data.announcements.map((a) => (
@@ -321,7 +327,7 @@ export default async function AdminPage({
           </RowList>
         </Section>
 
-        <Section id="tugas" title="Tugas" color="bg-orange-200 dark:bg-orange-950">
+        <Section id="tugas" title="Tugas" color="bg-blue-200 dark:bg-blue-950">
           <form action={addTask} className="grid gap-3 sm:grid-cols-2">
             <Field label="Judul tugas"><input name="title" required maxLength={180} className={inputCls} /></Field>
             <Field label="Mata kuliah">
@@ -343,7 +349,7 @@ export default async function AdminPage({
               </select>
             </Field>
             <div className="sm:col-span-2"><Field label="Deskripsi (opsional)"><textarea name="description" maxLength={2000} rows={3} className={inputCls} /></Field></div>
-            <div><Submit color="bg-orange-200 dark:bg-orange-950">Tambah tugas</Submit></div>
+            <div><Submit color="bg-blue-200">Tambah tugas</Submit></div>
           </form>
           <RowList empty="Belum ada tugas.">
             {data.tasks.map((t) => (
@@ -358,7 +364,7 @@ export default async function AdminPage({
           </RowList>
         </Section>
 
-        <Section id="galeri" title="Galeri" color="bg-yellow-200 dark:bg-yellow-950">
+        <Section id="galeri" title="Galeri" color="bg-sky-200 dark:bg-sky-950">
           <p className="text-sm text-ink/70">
             Upload foto langsung dari HP/laptop. Foto dikompres otomatis sebelum disimpan.
             Foto private hanya bisa dilihat admin yang login; foto public tampil di halaman utama.

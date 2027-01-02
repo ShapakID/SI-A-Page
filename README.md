@@ -2,15 +2,17 @@
 
 Website kelas **Sistem Informasi A, Fakultas Teknik, Universitas Tadulako, angkatan 2025**.
 Versi rombak total: pusat info harian dan profil kelas, colorful beranimasi,
-dengan mode gelap. Halaman utama berisi profil, jadwal, dan galeri; pengumuman
+dengan mode gelap. UI/UX diselaraskan dengan logo kelas SI-A25 (perisai
+navy-teal-cyan, motif sirkuit): palet navy/teal/cyan/biru es di mode terang
+dan gelap, logo asli di header, profil, login, panel admin, dan favicon. Halaman utama berisi profil, jadwal, dan galeri; pengumuman
 ada di `/pengumuman` dan tugas di `/tugas`.
 
 Stack: Next.js 15 (App Router), Tailwind CSS, Turso/LibSQL, NextAuth Google OAuth.
 
 ## Fitur v1
 
-- **Publik** (tanpa login): profil kelas (nama kelas, angkatan, program studi;
-  logo kelas belum dibuat, tampil placeholder SI-A), mata kuliah dan jadwal
+- **Publik** (tanpa login): profil kelas (nama kelas, angkatan, program studi,
+  logo kelas SI-A25), mata kuliah dan jadwal
   semester aktif (semester yang ditampilkan dipilih admin, bukan ditebak dari
   tanggal; awalnya semester 4 dengan 7 mata kuliah, 24 SKS) begitu admin mengisi
   hari/jam/ruang/dosen (praktikum punya slot terpisah; perubahan online/pindah
