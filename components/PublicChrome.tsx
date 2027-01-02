@@ -1,19 +1,29 @@
 import Link from 'next/link';
 import { getServerSession } from 'next-auth';
-import { GraduationCap } from 'lucide-react';
 import { authOptions } from '@/auth';
 import { isEmailWhitelisted } from '@/lib/auth-guard';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { LOGO_SI_A25 } from '@/lib/logo';
 
+// Gradasi keluarga logo: navy perisai -> teal -> cyan -> biru es.
+// Pasangan latar+teks selalu eksplisit supaya terbaca di kedua mode.
 export const ACCENTS = [
-  'bg-grape text-white', 'bg-coral text-white', 'bg-sunny text-[#1d1b2e]',
-  'bg-sky2 text-white', 'bg-tangerine text-white', 'bg-teal2 text-white', 'bg-berry text-white',
+  'bg-gradient-to-r from-[#041e42] to-[#0b6e8c] text-white',
+  'bg-gradient-to-r from-[#075985] to-[#0891b2] text-white',
+  'bg-gradient-to-r from-[#67e8f9] to-[#a5f3fc] text-[#04263b]',
+  'bg-gradient-to-r from-[#0f766e] to-[#0d9488] text-white',
+  'bg-gradient-to-r from-[#155e75] to-[#0e7490] text-white',
+  'bg-gradient-to-r from-[#1e40af] to-[#0284c7] text-white',
+  'bg-gradient-to-r from-[#083344] to-[#0f766e] text-white',
 ];
 export const SOFT = [
-  'bg-violet-100 dark:bg-violet-950', 'bg-rose-100 dark:bg-rose-950',
-  'bg-yellow-100 dark:bg-yellow-950', 'bg-sky-100 dark:bg-sky-950',
-  'bg-orange-100 dark:bg-orange-950', 'bg-teal-100 dark:bg-teal-950',
-  'bg-pink-100 dark:bg-pink-950',
+  'bg-cyan-100 text-[#04263b] dark:bg-cyan-950 dark:text-cyan-50',
+  'bg-sky-100 text-[#04263b] dark:bg-sky-950 dark:text-sky-50',
+  'bg-teal-100 text-[#04263b] dark:bg-teal-950 dark:text-teal-50',
+  'bg-blue-100 text-[#04263b] dark:bg-blue-950 dark:text-blue-50',
+  'bg-cyan-50 text-[#04263b] dark:bg-[#07304f] dark:text-cyan-50',
+  'bg-sky-50 text-[#04263b] dark:bg-[#062b4a] dark:text-sky-50',
+  'bg-teal-50 text-[#04263b] dark:bg-[#05333a] dark:text-teal-50',
 ];
 
 export function SectionHead({ id, kicker, title, color }: {
@@ -57,7 +67,8 @@ export async function PublicHeader({ angkatan, current }: {
     <header className="sticky top-0 z-40 border-b-2 border-ink bg-paper/95 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <Link href="/" className="flex items-center gap-2.5" aria-label="SI-A beranda">
-          <span className="grid h-10 w-10 rotate-[-4deg] place-items-center border-2 border-ink bg-grape font-display text-lg font-black text-white shadow-popSm">A</span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={LOGO_SI_A25} alt="Logo kelas SI-A25" width={44} height={46} className="h-11 w-auto shrink-0 drop-shadow-[2px_2px_0_rgb(var(--ink))]" />
           <span className="leading-none">
             <span className="block text-lg font-black tracking-tight">SI-A</span>
             <span className="block text-[11px] font-bold uppercase tracking-widest text-ink/60">Untad · {angkatan}</span>
@@ -69,7 +80,7 @@ export async function PublicHeader({ angkatan, current }: {
               key={href}
               href={href}
               aria-current={key === current && key !== 'home' ? 'page' : undefined}
-              className={`px-2.5 py-2 text-sm font-bold hover:bg-sunny ${key === current && key !== 'home' ? 'bg-sunny text-[#1d1b2e]' : ''}`}
+              className={`px-2.5 py-2 text-sm font-bold hover:bg-cyan-200 hover:text-[#04263b] ${key === current && key !== 'home' ? 'bg-cyan-300 text-[#04263b]' : ''}`}
             >
               {label}
             </Link>
@@ -94,7 +105,7 @@ export async function PublicHeader({ angkatan, current }: {
             key={href}
             href={href}
             aria-current={key === current && key !== 'home' ? 'page' : undefined}
-            className={`shrink-0 border border-ink/30 px-2.5 py-1.5 text-xs font-bold ${key === current && key !== 'home' ? 'bg-sunny text-[#1d1b2e]' : 'bg-card'}`}
+            className={`shrink-0 border border-ink/30 px-2.5 py-1.5 text-xs font-bold ${key === current && key !== 'home' ? 'bg-cyan-300 text-[#04263b]' : 'bg-card'}`}
           >
             {label}
           </Link>
@@ -106,11 +117,12 @@ export async function PublicHeader({ angkatan, current }: {
 
 export function PublicFooter({ angkatan }: { angkatan: number }) {
   return (
-    <footer className="border-t-2 border-ink bg-[#17142b] text-white">
+    <footer className="border-t-2 border-ink bg-gradient-to-r from-[#041e42] to-[#064e6e] text-white">
       <div className="stripes h-3" aria-hidden />
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-7 sm:px-6">
         <p className="flex items-center gap-2 font-black">
-          <GraduationCap className="h-5 w-5 text-sunny" /> SI-A · Sistem Informasi A Untad · Angkatan {angkatan}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={LOGO_SI_A25} alt="" width={32} height={34} className="h-8 w-auto" /> SI-A · Sistem Informasi A Untad · Angkatan {angkatan}
         </p>
         <p className="text-sm text-white/75">
           Profil, jadwal, pengumuman, tugas, dan galeri kelas dalam satu tempat.

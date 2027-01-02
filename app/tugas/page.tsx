@@ -23,7 +23,7 @@ export default async function TugasPage() {
       <PublicHeader angkatan={angkatan} current="tugas" />
       <main className="mx-auto max-w-6xl px-4 pb-16 pt-10 sm:px-6 sm:pt-14">
         <Reveal>
-          <SectionHead kicker="Tugas & deadline" title="Yang perlu dikumpulkan" color="bg-orange-200 dark:bg-orange-950" />
+          <SectionHead kicker="Tugas & deadline" title="Yang perlu dikumpulkan" color="bg-blue-200 dark:bg-blue-950" />
         </Reveal>
         <Reveal delay={60}>
           <p className="mt-4 max-w-2xl leading-relaxed text-ink/80">
@@ -58,11 +58,11 @@ export default async function TugasPage() {
                         {task.description ? <span className="mt-1 block text-sm text-ink/80">{task.description}</span> : null}
                       </span>
                       <span className="text-right">
-                        <span className="block text-sm font-black text-coral dark:text-rose-300">{formatDeadline(task.deadline)}</span>
+                        <span className="block text-sm font-black text-rose-700 dark:text-rose-300">{formatDeadline(task.deadline)}</span>
                         <span className="text-xs font-bold uppercase tracking-wide text-ink/55">Aktif</span>
                       </span>
                       {task.submission_url ? (
-                        <a href={task.submission_url} target="_blank" rel="noreferrer" className="btn-pop inline-flex min-h-11 items-center border-2 border-ink bg-sunny px-3 py-2 text-sm font-black text-[#1d1b2e] shadow-popSm">
+                        <a href={task.submission_url} target="_blank" rel="noreferrer" className="btn-pop inline-flex min-h-11 items-center border-2 border-ink bg-cyan-300 px-3 py-2 text-sm font-black text-[#04263b] shadow-popSm">
                           Kumpulkan
                         </a>
                       ) : null}

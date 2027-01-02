@@ -4,8 +4,9 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { signIn } from 'next-auth/react';
-import { ArrowLeft, ShieldCheck } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { LOGO_SI_A25 } from '@/lib/logo';
 
 export function LoginForm() {
   const error = useSearchParams().get('error');
@@ -26,16 +27,15 @@ export function LoginForm() {
           <ThemeToggle />
         </div>
         <section className="pop-in relative mt-5 border-2 border-ink bg-card p-7 shadow-pop sm:p-9">
-          <div aria-hidden className="floaty absolute -right-5 -top-5 h-14 w-14 rounded-full border-2 border-ink bg-sunny" />
-          <span className="grid h-14 w-14 rotate-[-4deg] place-items-center border-2 border-ink bg-grape text-white shadow-popSm">
-            <ShieldCheck className="h-7 w-7" />
-          </span>
+          <div aria-hidden className="floaty absolute -right-5 -top-5 h-14 w-14 rounded-full border-2 border-ink bg-gradient-to-br from-cyan-300 to-teal-200" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={LOGO_SI_A25} alt="Logo kelas SI-A25" width={76} height={80} className="h-20 w-auto drop-shadow-[3px_3px_0_rgb(var(--ink))]" />
           <h1 className="mt-5 font-display text-3xl font-black">Login admin</h1>
           <p className="mt-2 leading-relaxed text-ink/75">
             Khusus pengurus kelas SI-A yang emailnya terdaftar. Data yang diubah akan tampil di halaman publik.
           </p>
           {message ? (
-            <p role="alert" className="mt-5 border-2 border-ink bg-rose-100 px-4 py-3 font-bold text-[#1d1b2e]">{message}</p>
+            <p role="alert" className="mt-5 border-2 border-ink bg-rose-100 px-4 py-3 font-bold text-[#04263b]">{message}</p>
           ) : null}
           <button
             type="button"

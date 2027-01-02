@@ -11,6 +11,7 @@ import {
   ACCENTS, Empty, PublicFooter, PublicHeader, SOFT, SectionHead,
 } from '@/components/PublicChrome';
 import { Reveal } from '@/components/Reveal';
+import { LOGO_SI_A25 } from '@/lib/logo';
 
 export const dynamic = 'force-dynamic';
 
@@ -32,7 +33,7 @@ export default async function HomePage() {
 
   return (
     <div className="overflow-x-clip">
-      <a href="#jadwal" className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:bg-sunny focus:px-3 focus:text-[#1d1b2e] focus:py-2 focus:font-bold">
+      <a href="#jadwal" className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:bg-cyan-300 focus:px-3 focus:text-[#04263b] focus:py-2 focus:font-bold">
         Langsung ke jadwal
       </a>
 
@@ -41,47 +42,46 @@ export default async function HomePage() {
       <main className="mx-auto max-w-6xl px-4 sm:px-6">
         {/* Profil / hero */}
         <section id="profil" className="relative scroll-mt-28 py-10 sm:py-16">
-          <div aria-hidden className="floaty absolute right-2 top-8 hidden h-24 w-24 rounded-full border-2 border-ink bg-sunny md:block" style={{ '--tilt': '6deg' } as React.CSSProperties} />
-          <div aria-hidden className="floaty absolute bottom-10 right-40 hidden h-12 w-12 rotate-12 border-2 border-ink bg-berry md:block" style={{ '--tilt': '12deg', animationDelay: '.8s' } as React.CSSProperties} />
-          <div aria-hidden className="spin-slow absolute right-56 top-16 hidden text-grape md:block"><Sparkles className="h-10 w-10" /></div>
+          <div aria-hidden className="floaty absolute right-2 top-8 hidden h-24 w-24 rounded-full border-2 border-ink bg-gradient-to-br from-cyan-300 to-teal-200 md:block" style={{ '--tilt': '6deg' } as React.CSSProperties} />
+          <div aria-hidden className="floaty absolute bottom-10 right-40 hidden h-12 w-12 rotate-12 border-2 border-ink bg-gradient-to-br from-[#0b6e8c] to-cyan-400 md:block" style={{ '--tilt': '12deg', animationDelay: '.8s' } as React.CSSProperties} />
+          <div aria-hidden className="spin-slow absolute right-56 top-16 hidden text-cyan-600 dark:text-cyan-300 md:block"><Sparkles className="h-10 w-10" /></div>
 
           <div className="relative grid items-end gap-8 lg:grid-cols-[1.5fr_1fr]">
             <div className="pop-in">
               <p className="inline-flex items-center gap-2 border-2 border-ink bg-card px-3 py-1.5 text-xs font-black uppercase tracking-widest shadow-popSm">
-                <GraduationCap className="h-4 w-4 text-grape" /> Fakultas Teknik · Universitas Tadulako
+                <GraduationCap className="h-4 w-4 text-cyan-700 dark:text-cyan-300" /> Fakultas Teknik · Universitas Tadulako
               </p>
               <h1 className="mt-5 font-display text-5xl font-black leading-[0.95] tracking-tight sm:text-7xl">
                 Sistem<br />
-                <span className="bg-sunny px-2 text-[#1d1b2e] box-decoration-clone">Informasi A</span>
+                <span className="bg-gradient-to-r from-cyan-300 to-teal-200 px-2 text-[#04263b] box-decoration-clone">Informasi A</span>
               </h1>
               <p className="mt-5 max-w-xl text-base leading-relaxed text-ink/80 sm:text-lg">
                 Pusat informasi digital resmi kelas SI-A angkatan {angkatan}. 
                 Menyajikan jadwal semester {semester}, pengumuman, tugas, dan galeri dalam satu platform terintegrasi
               </p>
               <div className="mt-6 flex flex-wrap gap-2 text-sm font-bold">
-                <span className="border-2 border-ink bg-grape px-3 py-1.5 text-white shadow-popSm">Semester {semester}</span>
+                <span className="border-2 border-ink bg-gradient-to-br from-[#041e42] to-[#0b6e8c] px-3 py-1.5 text-white shadow-popSm">Semester {semester}</span>
                 <span className="border-2 border-ink bg-card px-3 py-1.5 shadow-popSm">Tahun akademik {academicYear}</span>
-                <span className="border-2 border-ink bg-sky2 px-3 py-1.5 text-white shadow-popSm">{formatIndonesianDate(dateStr)}</span>
+                <span className="border-2 border-ink bg-sky-700 px-3 py-1.5 text-white shadow-popSm">{formatIndonesianDate(dateStr)}</span>
               </div>
             </div>
 
             <aside className="card-pop border-2 border-ink bg-card p-5 shadow-pop" aria-label="Profil dan ringkasan hari ini">
               <div className="flex items-center gap-4 border-b-2 border-dashed border-ink/25 pb-4">
-                <span aria-hidden className="grid h-16 w-16 shrink-0 rotate-[-4deg] place-items-center border-2 border-ink bg-grape font-display text-xl font-black text-white shadow-popSm">
-                  SI-A
-                </span>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={LOGO_SI_A25} alt="Logo kelas SI-A25" width={84} height={88} className="floaty h-[88px] w-auto shrink-0 drop-shadow-[3px_3px_0_rgb(var(--ink))]" />
                 <span>
                   <span className="block font-display text-xl font-black leading-tight">Sistem Informasi A</span>
                   <span className="block text-sm font-semibold text-ink/70">
                     Program Studi Sistem Informasi · Angkatan {angkatan}
                   </span>
-                  <span className="mt-1 inline-block border border-ink/40 px-1.5 py-0.5 text-[11px] font-black uppercase tracking-wide text-ink/60">
-                    Logo kelas menyusul
+                  <span className="mt-1 inline-block border border-cyan-700/50 bg-cyan-100 px-1.5 py-0.5 text-[11px] font-black uppercase tracking-wide text-[#064e6e] dark:border-cyan-300/50 dark:bg-cyan-950 dark:text-cyan-200">
+                    Logo kelas SI-A25
                   </span>
                 </span>
               </div>
               <p className="mt-4 flex items-center gap-2 text-xs font-black uppercase tracking-widest text-ink/60">
-                <CalendarDays className="h-4 w-4 text-coral" /> Hari ini di kelas
+                <CalendarDays className="h-4 w-4 text-cyan-700 dark:text-cyan-300" /> Hari ini di kelas
               </p>
               {today.length === 0 ? (
                 <p className="mt-3 font-display text-2xl font-black">
@@ -107,10 +107,10 @@ export default async function HomePage() {
                 <div><dt className="text-[11px] font-black uppercase tracking-wide text-ink/60">Total SKS</dt><dd className="font-display text-2xl font-black">{data.courses.reduce((sum, c) => sum + c.credits, 0)}</dd></div>
               </dl>
               <div className="mt-4 flex flex-wrap gap-2 text-sm font-black">
-                <Link href="/pengumuman" className="btn-pop inline-flex min-h-11 items-center border-2 border-ink bg-pink-200 px-3 py-2 text-[#1d1b2e] shadow-popSm dark:bg-pink-950 dark:text-paper">
+                <Link href="/pengumuman" className="btn-pop inline-flex min-h-11 items-center border-2 border-ink bg-teal-200 px-3 py-2 text-[#04263b] shadow-popSm dark:bg-teal-950 dark:text-paper">
                   Pengumuman ({data.announcements.length})
                 </Link>
-                <Link href="/tugas" className="btn-pop inline-flex min-h-11 items-center border-2 border-ink bg-orange-200 px-3 py-2 text-[#1d1b2e] shadow-popSm dark:bg-orange-950 dark:text-paper">
+                <Link href="/tugas" className="btn-pop inline-flex min-h-11 items-center border-2 border-ink bg-blue-200 px-3 py-2 text-[#04263b] shadow-popSm dark:bg-blue-950 dark:text-paper">
                   Lihat tugas
                 </Link>
               </div>
@@ -118,12 +118,12 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <div aria-hidden className="overflow-hidden border-y-2 border-ink bg-ink py-2 text-white">
+        <div aria-hidden className="overflow-hidden border-y-2 border-ink bg-gradient-to-r from-[#041e42] via-[#064e6e] to-[#041e42] py-2 text-white">
           <div className="marquee-track flex w-max gap-8 whitespace-nowrap text-sm font-black uppercase tracking-widest">
             {[0, 1].map((copy) => (
               <span key={copy} className="flex gap-8">
                 {['Jadwal', 'Pengumuman', 'Tugas', 'Galeri', 'Profil Kelas', `Semester ${semester}`, 'SI-A Untad'].map((word, i) => (
-                  <span key={word} className={['text-sunny', 'text-pink-300', 'text-sky-300', 'text-orange-300'][i % 4]}>{word} ✦</span>
+                  <span key={word} className={['text-cyan-300', 'text-teal-200', 'text-sky-300', 'text-cyan-200'][i % 4]}>{word} ✦</span>
                 ))}
               </span>
             ))}
@@ -132,7 +132,7 @@ export default async function HomePage() {
 
         {/* Mata kuliah & jadwal semester aktif */}
         <section className="py-14">
-          <Reveal><SectionHead id="jadwal" kicker={`Semester ${semester}`} title="Mata kuliah & jadwal" color="bg-sunny text-[#1d1b2e]" /></Reveal>
+          <Reveal><SectionHead id="jadwal" kicker={`Semester ${semester}`} title="Mata kuliah & jadwal" color="bg-cyan-300 text-[#04263b]" /></Reveal>
           <Reveal delay={60}>
             <p className="mt-4 max-w-2xl leading-relaxed text-ink/80">
 {data.courses.length > 0 ? (
@@ -166,12 +166,12 @@ export default async function HomePage() {
                   <article className="card-pop flex h-full flex-col border-2 border-ink bg-card shadow-popSm">
                     <div className={`flex items-center justify-between gap-2 border-b-2 border-ink px-4 py-2.5 ${ACCENTS[i % ACCENTS.length]}`}>
                       <span className="text-xs font-black tracking-widest">{course.code}</span>
-                      <span className="border border-[#1d1b2e] bg-white px-2 py-0.5 text-xs font-black text-[#1d1b2e]">{course.credits} SKS</span>
+                      <span className="border border-[#04263b] bg-white px-2 py-0.5 text-xs font-black text-[#04263b]">{course.credits} SKS</span>
                     </div>
                     <div className="flex flex-1 flex-col px-4 py-4">
                       <h3 className="font-display text-xl font-black leading-snug">{course.name}</h3>
                       <p className="mt-2 flex flex-wrap gap-1.5 text-xs font-black">
-                        <span className={`border border-ink px-2 py-0.5 ${course.has_practicum ? 'bg-orange-200 dark:bg-orange-950' : 'bg-teal-100 dark:bg-teal-950'}`}>
+                        <span className={`border border-ink px-2 py-0.5 ${course.has_practicum ? 'bg-cyan-200 text-[#04263b] dark:bg-cyan-900 dark:text-cyan-50' : 'bg-sky-100 text-[#04263b] dark:bg-sky-950 dark:text-sky-50'}`}>
                           {course.has_practicum ? 'Ada praktikum' : 'Tanpa praktikum'}
                         </span>
                         <span className="border border-ink bg-card px-2 py-0.5">
@@ -201,7 +201,7 @@ export default async function HomePage() {
             <>
               <Reveal>
                 <div className="mt-10 border-2 border-ink bg-card shadow-pop">
-                  <h3 className="border-b-2 border-ink bg-violet-100 px-5 dark:bg-violet-950 py-3 font-black">
+                  <h3 className="border-b-2 border-ink bg-cyan-100 px-5 dark:bg-cyan-950 py-3 font-black">
                     Hari ini · {formatIndonesianDate(dateStr)}
                   </h3>
                   {today.length === 0 ? (
@@ -216,11 +216,11 @@ export default async function HomePage() {
                           <span className="min-w-0 flex-1">
                             <span className="block font-black leading-snug">{item.subject}</span>
                             {item.lecturer ? <span className="block text-sm text-ink/70">{item.lecturer}</span> : null}
-                            {item.note ? <span className="block text-sm font-semibold text-coral">{item.note}</span> : null}
+                            {item.note ? <span className="block text-sm font-semibold text-cyan-800 dark:text-cyan-200">{item.note}</span> : null}
                           </span>
                           <span className="flex items-center gap-1 text-sm font-bold"><MapPin className="h-4 w-4" />{item.room}</span>
                           {item.is_overridden ? (
-                            <span className="border border-ink bg-sunny px-2 py-0.5 text-xs font-black text-[#1d1b2e]">{statusLabel(item.status)}</span>
+                            <span className="border border-ink bg-cyan-300 px-2 py-0.5 text-xs font-black text-[#04263b]">{statusLabel(item.status)}</span>
                           ) : null}
                         </li>
                       ))}
@@ -236,10 +236,10 @@ export default async function HomePage() {
                   const isToday = dayNumber === dayOfWeek;
                   return (
                     <Reveal key={day} delay={index * 60}>
-                      <article className={`card-pop h-full border-2 border-ink bg-card shadow-popSm ${isToday ? 'outline outline-4 outline-sunny' : ''}`}>
+                      <article className={`card-pop h-full border-2 border-ink bg-card shadow-popSm ${isToday ? 'outline outline-4 outline-cyan-400' : ''}`}>
                         <h3 className={`flex items-center justify-between border-b-2 border-ink px-4 py-2.5 font-black ${ACCENTS[index % ACCENTS.length]}`}>
                           {day}
-                          {isToday ? <span className="border border-[#1d1b2e] bg-white px-2 py-0.5 text-[11px] font-black uppercase text-[#1d1b2e]">Hari ini</span> : null}
+                          {isToday ? <span className="border border-[#04263b] bg-white px-2 py-0.5 text-[11px] font-black uppercase text-[#04263b]">Hari ini</span> : null}
                         </h3>
                         {items.length === 0 ? (
                           <p className="px-4 py-4 text-sm text-ink/65">Belum ada jadwal.</p>
@@ -267,13 +267,13 @@ export default async function HomePage() {
           {data.overrides.length > 0 ? (
             <Reveal>
               <div className="mt-8 border-2 border-ink bg-card shadow-pop">
-                <h3 className="border-b-2 border-ink bg-pink-100 px-5 py-3 font-black dark:bg-pink-950">
+                <h3 className="border-b-2 border-ink bg-teal-100 px-5 py-3 font-black text-[#04263b] dark:bg-teal-950 dark:text-teal-50">
                   Perubahan jadwal terdekat
                 </h3>
                 <ul className="divide-y divide-ink/15">
                   {data.overrides.map((item) => (
                     <li key={item.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4">
-                      <span className="border-2 border-ink bg-sunny px-2.5 py-1 text-sm font-black text-[#1d1b2e]">
+                      <span className="border-2 border-ink bg-cyan-300 px-2.5 py-1 text-sm font-black text-[#04263b]">
                         {statusLabel(item.status)}
                       </span>
                       <span className="min-w-0 flex-1">
@@ -293,11 +293,11 @@ export default async function HomePage() {
 
         {/* Galeri */}
         <section className="py-8 pb-16">
-          <Reveal><SectionHead id="galeri" kicker="Galeri" title="Momen kegiatan kelas" color="bg-yellow-200 dark:bg-yellow-950" /></Reveal>
+          <Reveal><SectionHead id="galeri" kicker="Galeri" title="Momen kegiatan kelas" color="bg-sky-200 dark:bg-sky-950" /></Reveal>
           {data.gallery.length === 0 ? (
             <Reveal delay={80}>
               <div className="mt-7 border-2 border-dashed border-ink/40 bg-card/70 px-5 py-10 text-center">
-                <Camera className="wiggle mx-auto h-10 w-10 text-berry" aria-hidden />
+                <Camera className="wiggle mx-auto h-10 w-10 text-cyan-700 dark:text-cyan-300" aria-hidden />
                 <p className="mt-3 font-bold">Galeri masih kosong</p>
                 <p className="mx-auto mt-1 max-w-md text-sm text-ink/70">Foto kegiatan kelas yang diatur public akan tampil di sini setelah diupload admin.</p>
               </div>

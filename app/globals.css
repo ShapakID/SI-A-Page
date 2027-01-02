@@ -4,27 +4,34 @@
 
 :root {
   color-scheme: light;
-  --ink: 29 27 46;
-  --paper: 255 248 236;
+  --ink: 6 35 63;
+  --paper: 238 248 252;
   --card: 255 255 255;
-  --dot: #eadfc8;
+  --dot: #b9dfec;
+  --circuit: rgb(8 145 178 / .10);
 }
 .dark {
   color-scheme: dark;
-  --ink: 244 241 255;
-  --paper: 23 20 38;
-  --card: 38 32 64;
-  --dot: #322b52;
+  --ink: 234 249 255;
+  --paper: 3 24 46;
+  --card: 8 40 68;
+  --dot: #0e4066;
+  --circuit: rgb(34 199 221 / .13);
 }
 html { scroll-behavior: smooth; }
 body {
   background-color: rgb(var(--paper));
-  background-image: radial-gradient(var(--dot) 1.2px, transparent 1.2px);
-  background-size: 22px 22px;
+  /* Titik node + garis halus, motif sirkuit logo tanpa mengganggu baca. */
+  background-image:
+    radial-gradient(var(--dot) 1.4px, transparent 1.4px),
+    linear-gradient(var(--circuit) 1px, transparent 1px),
+    linear-gradient(90deg, var(--circuit) 1px, transparent 1px);
+  background-size: 44px 44px, 88px 88px, 88px 88px;
+  background-position: 0 0, 0 22px, 22px 0;
   transition: background-color .25s ease, color .25s ease;
 }
-::selection { background: #facc15; color: #1d1b2e; }
-:focus-visible { outline: 3px solid #0284c7; outline-offset: 3px; border-radius: 6px; }
+::selection { background: #67e8f9; color: #04263b; }
+::focus-visible { outline: 3px solid #0891b2; outline-offset: 3px; border-radius: 6px; }
 
 @keyframes floaty {
   0%, 100% { transform: translateY(0) rotate(var(--tilt, 0deg)); }
@@ -61,7 +68,7 @@ body {
 .btn-pop:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 rgb(var(--ink)); }
 
 .stripes {
-  background-image: repeating-linear-gradient(-45deg, #1d1b2e 0 8px, #facc15 8px 16px);
+  background-image: repeating-linear-gradient(-45deg, #041e42 0 8px, #22c7dd 8px 16px);
 }
 input, select, textarea { color-scheme: inherit; }
 
