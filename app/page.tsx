@@ -55,9 +55,8 @@ export default async function HomePage() {
                 <span className="bg-sunny px-2 text-[#1d1b2e] box-decoration-clone">Informasi A</span>
               </h1>
               <p className="mt-5 max-w-xl text-base leading-relaxed text-ink/80 sm:text-lg">
-                Rumah digital kelas SI-A angkatan {angkatan}: pusat info harian dan profil
-                kelas. Jadwal semester {semester}, pengumuman, tugas, dan galeri — semua di satu tempat,
-                tidak lagi ketimbun chat.
+                Pusat informasi digital resmi kelas SI-A angkatan {angkatan}. 
+                Menyajikan jadwal semester {semester}, pengumuman, tugas, dan galeri dalam satu platform terintegrasi
               </p>
               <div className="mt-6 flex flex-wrap gap-2 text-sm font-bold">
                 <span className="border-2 border-ink bg-grape px-3 py-1.5 text-white shadow-popSm">Semester {semester}</span>
