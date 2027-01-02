@@ -117,13 +117,24 @@ export async function PublicHeader({ angkatan, current }: {
 
 export function PublicFooter({ angkatan }: { angkatan: number }) {
   return (
-    <footer className="border-t-2 border-ink bg-gradient-to-r from-[#041e42] to-[#064e6e] text-white">
+    <footer className="border-t-2 border-ink bg-gradient-to-r from-[#041e42] to-[#064e6b] text-white">
       <div className="stripes h-3" aria-hidden />
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-7 sm:px-6">
-        <p className="flex items-center gap-2 font-black">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-6 sm:px-6">
+        <div className="flex items-center gap-2.5">
+          <span className="text-sm font-medium text-white/75">Powered by</span>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={LOGO_SI_A25} alt="" width={32} height={34} className="h-8 w-auto" /> SI-A · Sistem Informasi A Untad · Angkatan {angkatan}
-        </p>
+          <img
+            src={LOGO_SI_A25}
+            alt="Logo SI-A 2025"
+            width={32}
+            height={34}
+            className="h-8 w-auto shrink-0 object-contain"
+          />
+          <span className="font-display text-sm font-black uppercase tracking-wide text-white sm:text-base">
+            Pengurus Kelas SI-A {angkatan}
+          </span>
+        </div>
+
         <p className="text-sm text-white/75">
           Profil, jadwal, pengumuman, tugas, dan galeri kelas dalam satu tempat.
         </p>
