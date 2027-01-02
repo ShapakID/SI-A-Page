@@ -119,8 +119,8 @@ export function PublicFooter({ angkatan }: { angkatan: number }) {
   return (
     <footer className="border-t-2 border-ink bg-gradient-to-r from-[#041e42] to-[#064e6b] text-white">
       <div className="stripes h-3" aria-hidden />
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-6 sm:px-6">
-        <div className="flex items-center gap-2.5">
+      <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-6 sm:px-6">
+        <div className="flex flex-wrap items-center gap-2.5">
           <span className="text-sm font-medium text-white/75">Powered by</span>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -130,14 +130,27 @@ export function PublicFooter({ angkatan }: { angkatan: number }) {
             height={34}
             className="h-8 w-auto shrink-0 object-contain"
           />
-          <span className="font-display text-sm font-black uppercase tracking-wide text-white sm:text-base">
+          <span className="font-display text-sm font-black tracking-wide text-white sm:text-base">
             Pengurus Kelas SI-A {angkatan}
           </span>
         </div>
 
-        <p className="text-sm text-white/75">
-          Profil, jadwal, pengumuman, tugas, dan galeri kelas dalam satu tempat.
-        </p>
+        <div className="flex flex-col items-start gap-2">
+          <span className="text-sm text-white/75">Ikuti kami</span>
+          <a
+  href="https://www.instagram.com/inforsysta25_?gwpx=YThsNTFqNHk3bzA5"
+  target="_blank"
+  rel="noopener noreferrer"
+  aria-label="Instagram @inforsysta25_"
+  className="inline-flex h-10 w-10 items-center justify-center border-2 border-white/30 bg-white/10 text-white transition hover:border-cyan-300 hover:bg-cyan-300 hover:text-[#04263b]"
+>
+  <svg viewBox="0 0 24 24" className="h-5 w-5 fill-none stroke-current" strokeWidth="2" aria-hidden="true">
+    <rect x="3" y="3" width="18" height="18" rx="5" />
+    <circle cx="12" cy="12" r="4" />
+    <circle cx="17.5" cy="6.5" r="1" className="fill-current stroke-none" />
+  </svg>
+</a>
+        </div>
       </div>
     </footer>
   );
